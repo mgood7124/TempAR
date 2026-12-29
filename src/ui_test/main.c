@@ -154,7 +154,7 @@ static void draw_preview(void)
 {
     tab_selected = (char)selected_tab;
     menu.bd.no = 0;
-    menu.bd.view = (selected_tab == 3);
+    menu.bd.view = 0; /* TempAR's default decoder view */
     pspDebugScreenSetBackColor(colors.bgcolor);
     pspDebugScreenClear();
     layout_heading();
