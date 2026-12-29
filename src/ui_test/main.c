@@ -96,6 +96,7 @@ static void draw_preview(void)
 {
     int i;
     tab_selected = (char)selected_tab;
+    menu.bd.no = 0;
     pspDebugScreenSetBackColor(colors.bgcolor);
     pspDebugScreenClear();
 
