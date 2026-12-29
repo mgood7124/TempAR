@@ -5,6 +5,7 @@
 #include <pspdebug.h>
 
 // functions
+extern char tab_selected;
 #ifdef _TEMPAR_EBOOT_UI_TEST_
 #define printf(...) pspDebugScreenPrintf(__VA_ARGS__)
 #else
