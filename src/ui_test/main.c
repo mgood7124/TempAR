@@ -27,19 +27,11 @@ static const char *const tab_names[] = {
     "Cheater", "Searcher", "PRX", "Decoder", "UI TEST"
 };
 
-static const char *const rows[][6] = {
-    { "Example cheat folder", "[N] Infinite Health", "[N] Infinite Ammo",
-      "[Y] Max Money", "Example comment", "UI navigation fixture" },
-    { "Find exact value", "Find unknown 8-bit value", "Find unknown 16-bit value",
-      "Find unknown 32-bit value", "Find text", "Search settings" },
-    { "Pause game (unavailable)", "Dump RAM (unavailable)", "USB (unavailable)",
-      "Load color file (preview)", "Change language (preview)", "Save settings (preview)" },
-    { "Address: 0x08800000", "Opcode: 0x00000000", "Decoder view (fixture)",
-      "Browser view (fixture)", "Previous address (fixture)", "Next address (fixture)" },
-    { "TempAR EBOOT UI preview", "Real menu heading renderer linked",
-      "Debug-screen text output", "Controller navigation enabled",
-      "Actions intentionally disabled", "Circle: exit" }
-};
+extern void ui_render_cheats(unsigned int selected);
+extern void ui_render_searcher(unsigned int selected);
+extern void ui_render_options(unsigned int selected);
+extern void ui_render_browser(unsigned int selected);
+extern void ui_render_credits(unsigned int selected);
 
 static unsigned int selected_tab;
 static unsigned int selected_row;
@@ -80,6 +72,61 @@ static void init_preview_state(void)
     lang.tabs.cheats_off = (char *)"CHEATS OFF";
     lang.misc.bit = (char *)" bit";
     cfg.cheat_status = 0;
+    cfg.cheat_hz = 10;
+    cfg.address_start = 0x08800000;
+    cfg.address_end = 0x09FFFFFF;
+    cfg.max_cheats = 500;
+    cfg.max_blocks = 1000;
+    cfg.max_text_rows = 30;
+    lang.misc._true = "Yes"; lang.misc._false = "No";
+    lang.misc.on = "On"; lang.misc.off = "Off";
+    lang.misc.y = "Y"; lang.misc.n = "N";
+    lang.misc.start = "Start"; lang.misc.stop = "Stop";
+    lang.misc.address = "Address"; lang.misc.value = "Value";
+    lang.misc.hex = "Hex"; lang.misc.dec = "Decimal";
+    lang.misc.ascii = "ASCII"; lang.misc._float = "Float";
+    lang.misc.text = "Text"; lang.misc.opcode = "Opcode";
+    lang.misc.args = "Arguments"; lang.misc.mode = "Mode";
+    lang.misc.not_supported = "(not supported in EBOOT)";
+    lang.cheater.help = "Cross: toggle fixture  Circle: back";
+    lang.cheater.bat = "Battery"; lang.cheater.temp = "Temp";
+    lang.cheater.cheats = "Cheats";
+    lang.searcher.find_exact_value = "Find exact value";
+    lang.searcher.find_unknown_value = "Find unknown value";
+    lang.searcher.find_text = "Find text";
+    lang.searcher.search_settings = "Search settings";
+    lang.searcher.reset_search = "Reset search";
+    lang.searcher.search_history = "Search history";
+    lang.searcher.no_search_history = "No search history";
+    lang.options.pause_game = "Pause game: %s";
+    lang.options.dump_ram = "Dump RAM (disabled)";
+    lang.options.dump_kmem = "Dump kernel memory (disabled)";
+    lang.options.real_addressing = "Real addressing: %s";
+    lang.options.cheat_hz = "Cheat frequency: %i Hz";
+    lang.options.hijack_pspar_buttons = "Hijack PSPAR buttons: %s";
+    lang.options.hb_all_pbps = "Homebrew PBP IDs: %s";
+    lang.options.load_color_file = "Color file: %i";
+    lang.options.max_text_viewer_lines = "Max text rows: %i";
+    lang.options.swap_xo = "Swap X/O: %s";
+    lang.options.usb = "USB storage";
+    lang.options.corrupt_psid = "Corrupt PSID (disabled)";
+    lang.options.load_memory_patch = "Load memory patch (disabled)";
+    lang.options.change_language = "Language: %s by %s";
+    lang.options.change_menu_key = "Change menu key";
+    lang.options.change_trigger_key = "Change trigger key";
+    lang.options.change_screenshot_key = "Change screenshot key";
+    lang.options.max_cheats = "Maximum cheats: %i";
+    lang.options.max_blocks = "Maximum code blocks: %i";
+    lang.options.enable_autooff = "Auto-off: %s";
+    lang.options.save_cheats = "Save cheats (disabled)";
+    lang.options.load_cheats = "Load cheats (disabled)";
+    lang.options.reset_settings = "Reset settings (disabled)";
+    lang.options.save_settings = "Save settings (disabled)";
+    lang.options.system_tools = "System tools (disabled)";
+    lang.options.kill_tempar = "Exit TempAR";
+    lang.info.name = "English"; lang.info.author = "TempAR UI test";
+    lang.browser_disassembler.help = "Memory view is synthetic fixture data only";
+    lang.cheat_edit.help = "Editing is disabled in this user-mode preview";
 }
 
 static unsigned int read_pressed(void)
@@ -94,34 +141,23 @@ static unsigned int read_pressed(void)
 
 static void draw_preview(void)
 {
-    int i;
     tab_selected = (char)selected_tab;
     menu.bd.no = 0;
+    menu.bd.view = (selected_tab == 3);
     pspDebugScreenSetBackColor(colors.bgcolor);
     pspDebugScreenClear();
-
-    /* This is TempAR's existing renderer, not a re-created tab bar. */
     layout_heading();
-
-    pspDebugScreenSetTextColor(colors.color02);
-    pspDebugScreenSetXY(0, 3);
-    pspDebugScreenPrintf("  TEMPAr UI PREVIEW  |  fixture data only\n");
-    pspDebugScreenPrintf("  D-pad: move    L/R: change tab    Circle: exit\n");
-    line_print(-1);
-
-    for (i = 0; i < 6; ++i) {
-        pspDebugScreenSetTextColor(i == (int)selected_row ?
-                                   colors.color01 : colors.color02);
-        pspDebugScreenPrintf("  %s", rows[selected_tab][i]);
-        line_clear(-1);
+    switch (selected_tab) {
+        case 0: ui_render_cheats(selected_row); break;
+        case 1: ui_render_searcher(selected_row); break;
+        case 2: ui_render_options(selected_row); break;
+        case 3: ui_render_browser(selected_row); break;
+        default: ui_render_credits(selected_row); break;
     }
-
     line_print(30);
-    pspDebugScreenSetTextColor(colors.color01);
-    pspDebugScreenPrintf("  Preview only: cheat/search/system actions are disabled");
-    pspDebugScreenSetXY(0, 32);
     pspDebugScreenSetTextColor(colors.color06);
-    pspDebugScreenPrintf("  TempAR EBOOT test build");
+    pspDebugScreenSetXY(0, 32);
+    pspDebugScreenPrintf("  D-pad: navigate  L/R: tabs  Circle: exit");
 }
 
 int main(void)
