@@ -1,0 +1,64 @@
+name: PSP build and UI verification
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - "src/**"
+      - "makefile"
+      - ".github/workflows/ppsspp-ui-verification.yml"
+  pull_request:
+    paths:
+      - "src/**"
+      - "makefile"
+      - ".github/workflows/ppsspp-ui-verification.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-package:
+    name: Build TempAR and publish test package
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Build with PSP SDK
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/src" \
+            -w /src \
+            pspdev/pspsdk:latest \
+            make release
+
+      - name: Verify packaged PRX
+        shell: bash
+        run: |
+          set -euo pipefail
+          package="$(find build -maxdepth 1 -type f -name 'tempar-*.tar.gz' -print -quit)"
+          test -n "$package"
+          tar -tzf "$package" | grep -E '(^|/)tempar\.prx$'
+          echo "PACKAGE=$package" >> "$GITHUB_ENV"
+
+      - name: Upload TempAR package
+        uses: actions/upload-artifact@v4
+        with:
+          name: tempar-psp-build
+          path: ${{ env.PACKAGE }}
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Add PPSSPP verification notes
+        if: always()
+        run: |
+          {
+            echo "## UI verification"
+            echo ""
+            echo "- The PSP SDK build and PRX packaging are checked automatically."
+            echo "- Download the `tempar-psp-build` artifact from this run to test the exact build."
+            echo "- TempAR is a kernel PRX plugin, not a standalone EBOOT. PPSSPP does not provide a supported PSP CFW plugin-loading environment for this plugin, so a successful PPSSPP boot is not a valid TempAR UI test."
+            echo "- For runtime UI verification, install the packaged plugin on a PSP running compatible custom firmware, launch a game, open TempAR with the configured hotkey (default documented as RTRIGGER+HOME), and exercise the menu tabs, lists, dialogs, and navigation."
+            echo "- Record emulator/device version, firmware, game ID, tested UI area, and screenshots when reporting a UI regression."
+          } >> "$GITHUB_STEP_SUMMARY"
