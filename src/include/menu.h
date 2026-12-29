@@ -5,7 +5,7 @@
 #include <pspdebug.h>
 
 // functions
-#define printf(...) pspDebugScreenKprintf(__VA_ARGS__)
+#ifdef _TEMPAR_EBOOT_UI_TEST_\n#define printf(...) pspDebugScreenPrintf(__VA_ARGS__)\n#else\n#define printf(...) pspDebugScreenKprintf(__VA_ARGS__)\n#endif
 #define puts pspDebugScreenPuts
 
 // copy menu flags
