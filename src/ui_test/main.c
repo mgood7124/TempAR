@@ -21,6 +21,7 @@ PSP_MAIN_THREAD_ATTR(THREAD_ATTR_USER);
 Config cfg;
 Colors colors;
 Language lang;
+extern MenuState menu;
 
 static const char *const tab_names[] = {
     "Cheater", "Searcher", "PRX", "Decoder", "UI TEST"
