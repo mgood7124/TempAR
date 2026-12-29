@@ -1,0 +1,53 @@
+name: TempAR PPSSPP UI test EBOOT
+
+on:
+  push:
+    branches: [master, "feature/ppsspp-ui-test-eboot"]
+    paths:
+      - "src/objects/menu.c"
+      - "src/include/menu.h"
+      - "src/ui_test/**"
+      - ".github/workflows/tempar-ui-test-eboot.yml"
+  pull_request:
+    paths:
+      - "src/objects/menu.c"
+      - "src/include/menu.h"
+      - "src/ui_test/**"
+      - ".github/workflows/tempar-ui-test-eboot.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-ui-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build EBOOT with PSP SDK
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/src" \
+            -w /src/src/ui_test \
+            pspdev/pspsdk:latest \
+            make clean all
+      - name: Verify EBOOT
+        run: |
+          test -s src/ui_test/EBOOT.PBP
+          file src/ui_test/EBOOT.PBP
+      - name: Upload PPSSPP test EBOOT
+        uses: actions/upload-artifact@v4
+        with:
+          name: tempar-ui-test-eboot
+          path: src/ui_test/EBOOT.PBP
+          if-no-files-found: error
+          retention-days: 14
+      - name: Verification notes
+        run: |
+          {
+            echo "## TempAR UI EBOOT"
+            echo ""
+            echo "- This EBOOT uses the actual TempAR `layout_heading()`, `line_print()`, and `line_clear()` functions from `src/objects/menu.c`."
+            echo "- The six content rows per tab are inert preview fixtures. Cheat editing, memory access, searching, PRX management, and system actions are not connected."
+            echo "- Download the artifact and boot it in PPSSPP. D-pad navigates rows, Left/Right changes tabs, Circle exits."
+          } >> "$GITHUB_STEP_SUMMARY"
