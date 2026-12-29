@@ -6,12 +6,14 @@
  * are inert fixtures: no game memory, cheat engine, kernel plugin services,
  * or system tools are invoked by this EBOOT.
  */
+#include <psploadcore.h>
 #include <pspkernel.h>
 #include <pspdebug.h>
 #include <pspctrl.h>
 #include <string.h>
 #include "config.h"
 #include "language.h"
+#include "common.h"
 #include "menu.h"
 
 PSP_MODULE_INFO("TempAR UI Test", 0, 1, 0);
