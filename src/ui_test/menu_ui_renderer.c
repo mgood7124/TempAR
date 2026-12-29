@@ -9,8 +9,8 @@
 #include <stdio.h>
 #include "config.h"
 #include "language.h"
-#include "menu.h"
 #include "cheat.h"
+#include "menu.h"
 
 extern Config cfg;
 extern Colors colors;
