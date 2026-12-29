@@ -72,9 +72,11 @@ static void init_preview_state(void)
     lang.tabs.searcher = (char *)tab_names[1];
     lang.tabs.prx = (char *)tab_names[2];
     lang.tabs.decoder = (char *)tab_names[3];
-    lang.tabs.browser = (char *)"Browser";
+    lang.tabs.browser = (char *)"Browser %i";
+    lang.tabs.decoder = (char *)"Decoder %i";
     lang.tabs.cheats_on = (char *)"CHEATS ON";
     lang.tabs.cheats_off = (char *)"CHEATS OFF";
+    lang.misc.bit = (char *)" bit";
     cfg.cheat_status = 0;
 }
 
