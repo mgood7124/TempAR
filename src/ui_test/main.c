@@ -1,10 +1,9 @@
 /*
  * TempAR EBOOT UI preview for PPSSPP.
  *
- * This target deliberately links the real layout_heading(), line_print() and
- * line_clear() implementations from objects/menu.c. The content rows below
- * are inert fixtures: no game memory, cheat engine, kernel plugin services,
- * or system tools are invoked by this EBOOT.
+ * The EBOOT uses TempAR's heading/line renderer and tab-specific user-mode
+ * renderers. Cheat and memory data are synthetic fixtures; kernel-only actions
+ * are deliberately unavailable.
  */
 #include <pspmoduleinfo.h>
 #include <pspthreadman.h>
@@ -36,6 +35,17 @@ extern void ui_render_credits(unsigned int selected);
 static unsigned int selected_tab;
 static unsigned int selected_row;
 static unsigned int previous_buttons;
+
+static unsigned int row_count(void)
+{
+    switch (selected_tab) {
+        case 0: return 7;
+        case 1: return 7;
+        case 2: return 31;
+        case 3: return 26;
+        default: return 1;
+    }
+}
 
 char *gameid_get(char force_refresh)
 {
@@ -175,9 +185,9 @@ int main(void)
         buttons = read_pressed();
 
         if (buttons & PSP_CTRL_UP) {
-            selected_row = selected_row ? selected_row - 1 : 5;
+            selected_row = selected_row ? selected_row - 1 : row_count() - 1;
         } else if (buttons & PSP_CTRL_DOWN) {
-            selected_row = (selected_row + 1) % 6;
+            selected_row = (selected_row + 1) % row_count();
         } else if (buttons & PSP_CTRL_LEFT) {
             selected_tab = selected_tab ? selected_tab - 1 : 4;
             selected_row = 0;
