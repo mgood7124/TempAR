@@ -15,7 +15,8 @@
 extern Config cfg;
 extern Colors colors;
 extern Language lang;
-extern MenuState menu;
+MenuState menu;
+char tab_selected = 0;
 
 #define ROWS 26
 static const Cheat fixture_cheats[] = {
