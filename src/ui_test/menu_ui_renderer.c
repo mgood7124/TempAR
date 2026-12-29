@@ -1,8 +1,9 @@
 /*
- * TempAR UI renderer subset for the standalone PPSSPP test EBOOT.
- * These functions are copied verbatim from objects/menu.c so the test uses
- * TempAR's real debug-screen line and tab-heading renderer without compiling
- * the kernel-only plugin entry points and actions.
+ * User-mode-safe TempAR tab renderer.
+ *
+ * The heading, separators and line helpers are the same implementations used
+ * by TempAR's menu.c. Tab ordering, labels, row emphasis and layout mirror the
+ * real screens, but local fixture state replaces plugin/kernel/game memory.
  */
 #include <pspdebug.h>
 #include <stdio.h>
@@ -14,78 +15,159 @@
 extern Config cfg;
 extern Colors colors;
 extern Language lang;
-MenuState menu;
-char tab_selected = 0;
-extern char *gameid_get(char force_refresh);
+extern MenuState menu;
 
-void line_clear(int line) {
-	if(line < 0) {
-		int i = 68 - pspDebugScreenGetX();
-		while(i-- > 0) {
-			puts(" ");
-		}
-	} else {
-		pspDebugScreenSetXY(0, line);
-		printf("%-68s", "");
-		pspDebugScreenSetXY(0, line);
-	}
+#define ROWS 26
+static const Cheat fixture_cheats[] = {
+    {"Example cheat folder", 0, 0, 0, FOLDER_EXPANDED | FOLDER_MULTI_SELECT},
+    {"Infinite Health", 0, 0, 2, CHEAT_SELECTED},
+    {"Infinite Ammo", 0, 2, 2, 0},
+    {"Max Money", 0, 4, 2, CHEAT_CONSTANT},
+    {"Comment: gameplay options", 0, 0, 0, FOLDER_COMMENT},
+    {"Unlock All Levels", 0, 6, 2, 0},
+    {"Example one-shot code", 0, 8, 1, CHEAT_SELECTED}
+};
+static const int option_count = 31;
+
+static void row_prefix(int selected, int row)
+{
+    pspDebugScreenSetTextColor(selected == row ? colors.color01 : colors.color02);
+    pspDebugScreenPrintf(selected == row ? " > " : "   ");
 }
-void line_print(int  line) {
-	const char l[69] = {0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10,
-		0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10,
-		0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10,
-		0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10,
-		0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0};
 
-	if(pspDebugScreenGetX() > 0) {
-		line_clear(-1);
-	}
-
-	if(line >= 0) {
-		pspDebugScreenSetXY(0, line);
-	}
-
-	pspDebugScreenSetTextColor(colors.linecolor);
-	puts(l);
+void ui_render_cheats(unsigned int selected)
+{
+    int i;
+    pspDebugScreenSetXY(0, 3);
+    for (i = 0; i < 25; ++i) {
+        const Cheat *c = (i < (int)(sizeof(fixture_cheats)/sizeof(fixture_cheats[0])))
+                         ? &fixture_cheats[i] : NULL;
+        row_prefix((int)selected, i);
+        if (c) {
+            if (c->length == 0) {
+                pspDebugScreenSetTextColor(colors.color10);
+            } else if (c->flags & CHEAT_CONSTANT) {
+                pspDebugScreenSetTextColor(colors.color06);
+                pspDebugScreenPrintf("[%s] ", lang.misc.y);
+            } else if (c->flags & CHEAT_SELECTED) {
+                pspDebugScreenSetTextColor(colors.color07);
+                pspDebugScreenPrintf("[%s] ", lang.misc.y);
+            } else {
+                pspDebugScreenSetTextColor(colors.color05);
+                pspDebugScreenPrintf("[%s] ", lang.misc.n);
+            }
+            pspDebugScreenPrintf("%s", c->name);
+        }
+        line_clear(-1);
+    }
+    line_print(29);
+    pspDebugScreenSetTextColor(colors.color01);
+    pspDebugScreenPrintf("  %s: %i   %s", lang.cheater.cheats, 7,
+                         "Preview fixture - no cheat is applied");
 }
-void layout_heading() {
-	int i;
 
-	line_print(0);
+void ui_render_searcher(unsigned int selected)
+{
+    const char *items[7];
+    int i;
+    items[0]=lang.searcher.find_exact_value;
+    items[1]=lang.searcher.find_unknown_value;
+    items[2]="Find unknown 16-bit value";
+    items[3]="Find unknown 32-bit value";
+    items[4]=lang.searcher.find_text;
+    items[5]=lang.searcher.search_settings;
+    items[6]=lang.searcher.reset_search;
+    pspDebugScreenSetXY(0,3);
+    for(i=0;i<7;i++) {
+        row_prefix((int)selected,i);
+        pspDebugScreenPrintf("%s",items[i]);
+        line_clear(-1);
+    }
+    line_print(12);
+    pspDebugScreenSetTextColor(colors.color01);
+    pspDebugScreenPrintf("  %s",lang.searcher.search_history);
+    line_print(14);
+    pspDebugScreenSetTextColor(colors.color02);
+    pspDebugScreenPrintf("  %s",lang.searcher.no_search_history);
+    line_print(29);
+    pspDebugScreenSetTextColor(colors.color06);
+    pspDebugScreenPrintf("  Search engine disabled in standalone EBOOT");
+}
 
-	puts("  ");
+void ui_render_options(unsigned int selected)
+{
+    int i, start=(selected>14 ? (int)selected-14 : 0);
+    for(i=0;i<ROWS;i++) {
+        int n=start+i;
+        if(n>=option_count) break;
+        pspDebugScreenSetXY(0,3+i);
+        row_prefix((int)selected,n);
+        switch(n) {
+            case 0: pspDebugScreenPrintf(lang.options.pause_game,lang.misc._false); break;
+            case 1: pspDebugScreenPrintf("%s",lang.options.dump_ram); break;
+            case 2: pspDebugScreenPrintf("%s",lang.options.dump_kmem); break;
+            case 3: pspDebugScreenPrintf(lang.options.real_addressing,lang.misc._true); break;
+            case 4: pspDebugScreenPrintf(lang.options.cheat_hz,(int)cfg.cheat_hz); break;
+            case 5: pspDebugScreenPrintf(lang.options.hijack_pspar_buttons,lang.misc._false); break;
+            case 6: pspDebugScreenPrintf(lang.options.hb_all_pbps,lang.misc._false); break;
+            case 7: pspDebugScreenPrintf(lang.options.load_color_file,(int)cfg.color_file); break;
+            case 8: pspDebugScreenPrintf(lang.options.max_text_viewer_lines,(int)cfg.max_text_rows); break;
+            case 9: pspDebugScreenPrintf(lang.options.swap_xo,lang.misc._false); break;
+            case 10: pspDebugScreenPrintf("%s - %s",lang.options.usb,lang.misc.not_supported); break;
+            case 11: pspDebugScreenPrintf("%s",lang.options.corrupt_psid); break;
+            case 12: pspDebugScreenPrintf("%s",lang.options.load_memory_patch); break;
+            case 13: pspDebugScreenPrintf(lang.options.change_language,lang.info.name,lang.info.author); break;
+            case 15: pspDebugScreenPrintf("%s",lang.options.change_menu_key); break;
+            case 16: pspDebugScreenPrintf("%s",lang.options.change_trigger_key); break;
+            case 17: pspDebugScreenPrintf("%s",lang.options.change_screenshot_key); break;
+            case 19: pspDebugScreenPrintf(lang.options.max_cheats,(int)cfg.max_cheats); break;
+            case 20: pspDebugScreenPrintf(lang.options.max_blocks,(int)cfg.max_blocks); break;
+            case 21: pspDebugScreenPrintf(lang.options.enable_autooff,lang.misc._false); break;
+            case 23: pspDebugScreenPrintf("%s (disabled)",lang.options.save_cheats); break;
+            case 24: pspDebugScreenPrintf("%s (disabled)",lang.options.load_cheats); break;
+            case 26: pspDebugScreenPrintf("%s",lang.options.reset_settings); break;
+            case 27: pspDebugScreenPrintf("%s",lang.options.save_settings); break;
+            case 28: pspDebugScreenPrintf("%s",lang.options.system_tools); break;
+            case 29: pspDebugScreenPrintf("%s",lang.options.kill_tempar); break;
+            default: pspDebugScreenPrintf(" "); break;
+        }
+        line_clear(-1);
+    }
+    line_print(29);
+    pspDebugScreenSetTextColor(colors.color06);
+    pspDebugScreenPrintf("  Settings are read-only in standalone EBOOT");
+}
 
-	for(i = 0; i < 5; i++) {
-		pspDebugScreenSetTextColor(i == tab_selected ? colors.color03 : colors.color04); // highlight selected tab
+void ui_render_browser(unsigned int selected)
+{
+    int i,j;
+    pspDebugScreenSetTextColor(colors.color02);
+    pspDebugScreenSetXY(0,3);
+    pspDebugScreenPrintf("  %-11s %-11s %-9s %s",lang.misc.address,lang.misc.hex,lang.misc.opcode,lang.misc.args);
+    line_clear(-1);
+    for(i=0;i<26;i++) {
+        unsigned int addr=0x08800000u+(unsigned int)i*4u;
+        unsigned int op=(i*0x10203u)^0x24020000u;
+        pspDebugScreenSetTextColor(i==(int)selected?colors.color01:colors.color02-(i*colors.color02_to));
+        pspDebugScreenPrintf("  0x%08X  0x%08X  ",addr,op);
+        for(j=0;j<4;j++) pspDebugScreenPrintf("%02X",(op>>(j*8))&0xff);
+        line_clear(-1);
+    }
+    line_print(29);
+    pspDebugScreenSetTextColor(colors.color06);
+    pspDebugScreenPrintf("  Synthetic disassembly rows - no process memory is read");
+}
 
-		switch(i) {
-			case 0:
-				puts(lang.tabs.cheater);
-				break;
-			case 1:
-				puts(lang.tabs.searcher);
-				break;
-			case 2:
-				puts(lang.tabs.prx);
-				break;
-			case 3:
-				printf((menu.bd.view ? lang.tabs.browser : lang.tabs.decoder), menu.bd.no);
-				break;
-			case 4:
-				puts(gameid_get(0));
-				break;
-		}
-
-		puts(" ");
-	}
-
-	if(cfg.cheat_status) {
-		pspDebugScreenSetTextColor(0xFF00FF00);
-		puts(lang.tabs.cheats_on);
-	} else {
-		pspDebugScreenSetTextColor(colors.color03);
-		puts(lang.tabs.cheats_off);
-	}
-
-	line_print(-1);
+void ui_render_credits(unsigned int selected)
+{
+    (void)selected;
+    pspDebugScreenSetXY(0,8);
+    pspDebugScreenSetTextColor(colors.color02);
+    pspDebugScreenPrintf("             TempAR - PSP cheat utility\n\n");
+    pspDebugScreenPrintf("       PPSSPP standalone UI verification build\n\n\n");
+    pspDebugScreenPrintf("       Real TempAR heading and line rendering\n\n");
+    pspDebugScreenPrintf("       Fixture data only; no kernel plugin APIs\n\n\n");
+    pspDebugScreenSetTextColor(colors.color06);
+    pspDebugScreenPrintf("       Project: github.com/mgood7124/TempAR");
+    line_print(29);
 }
