@@ -6,14 +6,14 @@
  * are inert fixtures: no game memory, cheat engine, kernel plugin services,
  * or system tools are invoked by this EBOOT.
  */
-#include <psploadcore.h>
-#include <pspkernel.h>
+#include <pspmoduleinfo.h>
+#include <pspthreadman.h>
 #include <pspdebug.h>
 #include <pspctrl.h>
 #include <string.h>
 #include "config.h"
 #include "language.h"
-#include "common.h"
+#include "cheat.h"
 #include "menu.h"
 
 PSP_MODULE_INFO("TempAR UI Test", 0, 1, 0);
@@ -45,9 +45,9 @@ static unsigned int selected_tab;
 static unsigned int selected_row;
 static unsigned int previous_buttons;
 
-const char *gameid_get(int unused)
+char *gameid_get(char force_refresh)
 {
-    (void)unused;
+    (void)force_refresh;
     return "UI TEST";
 }
 
@@ -154,6 +154,6 @@ int main(void)
         sceKernelDelayThread(50000);
     }
 
-    sceKernelExitGame();
+    sceKernelExitDeleteThread(0);
     return 0;
 }
