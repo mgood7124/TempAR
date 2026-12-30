@@ -43,6 +43,56 @@ jobs:
           path: src/ui_test/EBOOT.PBP
           if-no-files-found: error
           retention-days: 14
+      - name: Install PPSSPP runtime dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth imagemagick libgl1 libvulkan1
+      - name: Download and extract official PPSSPP AppImage
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 \
+            https://github.com/hrydgard/ppsspp/releases/download/v2.0.2/PPSSPP-v2.0.2-anylinux-x86_64.AppImage \
+            --output /tmp/PPSSPP.AppImage
+          chmod +x /tmp/PPSSPP.AppImage
+          cd /tmp
+          ./PPSSPP.AppImage --appimage-extract
+          test -x /tmp/squashfs-root/AppRun
+      - name: Boot EBOOT in PPSSPP and capture rendered UI
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/ppsspp
+          export HOME="$RUNNER_TEMP/ppsspp-home"
+          mkdir -p "$HOME"
+          set +e
+          xvfb-run -a -s "-screen 0 1280x720x24" bash -c '
+            set -e
+            /tmp/squashfs-root/AppRun --windowed --escape-exit "$GITHUB_WORKSPACE/src/ui_test/EBOOT.PBP" \
+              > "$GITHUB_WORKSPACE/artifacts/ppsspp/ppsspp.log" 2>&1 &
+            emulator_pid=$!
+            trap "kill $emulator_pid 2>/dev/null || true" EXIT
+            sleep 12
+            import -window root "$GITHUB_WORKSPACE/artifacts/ppsspp/tempar-ui-initial.png"
+            test -s "$GITHUB_WORKSPACE/artifacts/ppsspp/tempar-ui-initial.png"
+            kill "$emulator_pid" 2>/dev/null || true
+            wait "$emulator_pid" 2>/dev/null
+          '
+          status=$?
+          set -e
+          if [ "$status" -ne 0 ]; then
+            cat artifacts/ppsspp/ppsspp.log || true
+            exit "$status"
+          fi
+          file artifacts/ppsspp/tempar-ui-initial.png
+          identify artifacts/ppsspp/tempar-ui-initial.png
+          test -s artifacts/ppsspp/ppsspp.log
+      - name: Upload PPSSPP rendered UI and emulator log
+        uses: actions/upload-artifact@v4
+        with:
+          name: tempar-ppsspp-rendered-ui
+          path: artifacts/ppsspp/
+          if-no-files-found: error
+          retention-days: 14
       - name: Verification notes
         run: |
           {
