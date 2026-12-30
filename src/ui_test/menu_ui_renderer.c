@@ -216,22 +216,56 @@ void ui_render_options(unsigned int selected)
 
 void ui_render_browser(unsigned int selected)
 {
-    int i,j;
+    int i, j;
+    pspDebugScreenSetXY(0, 3);
     pspDebugScreenSetTextColor(colors.color02);
-    pspDebugScreenSetXY(0,3);
-    pspDebugScreenPrintf("  %-11s %-11s %-9s %s",lang.misc.address,lang.misc.hex,lang.misc.opcode,lang.misc.args);
-    line_clear(-1);
-    for(i=0;i<26;i++) {
-        unsigned int addr=0x08800000u+(unsigned int)i*4u;
-        unsigned int op=(i*0x10203u)^0x24020000u;
-        pspDebugScreenSetTextColor(i==(int)selected?colors.color01:colors.color02-(i*colors.color02_to));
-        pspDebugScreenPrintf("  0x%08X  0x%08X  ",addr,op);
-        for(j=0;j<4;j++) pspDebugScreenPrintf("%02X",(op>>(j*8))&0xff);
+
+    if (menu.bd.view) {
+        /* Browser view: deterministic bytes, never dereference PSP memory. */
+        pspDebugScreenPrintf("  %-10s %-48s %s", lang.misc.address, "Hexadecimal bytes", lang.misc.ascii);
         line_clear(-1);
+        for (i = 0; i < 26; ++i) {
+            unsigned int addr = 0x08800000u + (unsigned int)i * 16u;
+            pspDebugScreenSetTextColor(i == (int)selected ? colors.color01 : colors.color02);
+            pspDebugScreenPrintf("  %08X   ", addr);
+            for (j = 0; j < 16; ++j) {
+                unsigned int byte = ((unsigned int)i * 17u + (unsigned int)j * 29u + 0x41u) & 0xffu;
+                pspDebugScreenPrintf("%02X ", byte);
+            }
+            pspDebugScreenPrintf(" |");
+            for (j = 0; j < 16; ++j) {
+                unsigned int byte = ((unsigned int)i * 17u + (unsigned int)j * 29u + 0x41u) & 0xffu;
+                pspDebugScreenPrintf("%c", (byte >= 0x20 && byte <= 0x7e) ? (char)byte : '.');
+            }
+            pspDebugScreenPrintf("|");
+            line_clear(-1);
+        }
+        line_print(29);
+        pspDebugScreenSetTextColor(colors.color06);
+        pspDebugScreenPrintf("  Synthetic memory browser - Cross switches to decoder");
+    } else {
+        /* Decoder view: synthetic MIPS words and readable mnemonic fixtures. */
+        static const char *const mnemonics[8] = {
+            "addu  v0, v0, v1", "lw    v0, 0x10(sp)",
+            "sw    v0, 0x14(sp)", "addiu a0, zero, 1",
+            "beq   v0, zero, +0x10", "nop",
+            "lui   v1, 0x0880", "jr    ra"
+        };
+        pspDebugScreenPrintf("  %-11s %-11s %-9s %s", lang.misc.address,
+                             lang.misc.hex, lang.misc.opcode, lang.misc.args);
+        line_clear(-1);
+        for (i = 0; i < 26; ++i) {
+            unsigned int addr = 0x08800000u + (unsigned int)i * 4u;
+            unsigned int op = (unsigned int[]){0x00431021u,0x8fa20010u,0xafa20014u,
+                0x24040001u,0x10400003u,0x00000000u,0x3c030880u,0x03e00008u}[i % 8];
+            pspDebugScreenSetTextColor(i == (int)selected ? colors.color01 : colors.color02);
+            pspDebugScreenPrintf("  0x%08X  0x%08X  %s", addr, op, mnemonics[i % 8]);
+            line_clear(-1);
+        }
+        line_print(29);
+        pspDebugScreenSetTextColor(colors.color06);
+        pspDebugScreenPrintf("  Synthetic MIPS decoder - Cross switches to browser");
     }
-    line_print(29);
-    pspDebugScreenSetTextColor(colors.color06);
-    pspDebugScreenPrintf("  Synthetic disassembly rows - no process memory is read");
 }
 
 void ui_render_credits(unsigned int selected)
