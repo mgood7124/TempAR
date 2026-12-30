@@ -19,6 +19,8 @@
 #include "common.h"
 
 extern SceUID thid;
+extern int sceImposeHomeButton(int mode);
+extern int scePowerGetResumeCount(void);
 extern Cheat *cheats;
 extern Block *blocks;
 extern int cheat_total;
@@ -1084,7 +1086,7 @@ void layout_search(char show_search_mode) {
 					puts("   ");
 
 					// print out the float
-					f_cvt(search.results[i], buffer, sizeof(buffer), 6, MODE_GENERIC);
+					f_cvt((void *)search.results[i], buffer, sizeof(buffer), 6, MODE_GENERIC);
 					puts(buffer);
 				}
 
@@ -1790,7 +1792,7 @@ void layout_thlist() {
 	int th_count = 0;
 	SceKernelThreadInfo th_info;
 
-	sceKernelGetThreadmanIdList(SCE_KERNEL_TMID_Thread, &th_uid, 100, &th_count);
+	sceKernelGetThreadmanIdList(SCE_KERNEL_TMID_Thread, th_uid, 100, &th_count);
 
 	while(ret == 0) {
 		// heading
@@ -3071,7 +3073,7 @@ u32 layout_browser() {
 					puts("   ");
 
 					// print out the float
-					f_cvt(menu.bd.decoder[menu.bd.no].address + (i * 4), buffer, sizeof(buffer), 6, MODE_GENERIC);
+					f_cvt((void *)(unsigned long)(menu.bd.decoder[menu.bd.no].address + (i * 4)), buffer, sizeof(buffer), 6, MODE_GENERIC);
 					puts(buffer);
 				} else {
 					// print out the opcode
