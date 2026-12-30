@@ -94,41 +94,79 @@ static const char *const searcher_action_names[7] = {"Find exact value", "Find u
 static int option_values[31] = {0,0,0,1,10,0,0,0,30,0,0,0,0,0,0,0,0,0,0,500,1000,0,0,0,0,0,0,0,0,0,0};
 static const unsigned char option_selectable[31] = {1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,1,1,1,0,1,1,1,0,1,1,0,1,1,0,1,1};
 static unsigned int preview_dump_count;
-void ui_handle_adjust(unsigned int tab, unsigned int row, int direction) {
- if(tab!=2 || row>=31 || !direction) return;
- switch(row) {
-  case 1: option_values[row] += direction; if(option_values[row]<0) option_values[row]=0; if(option_values[row]>999) option_values[row]=999; break;
-  case 4: option_values[row] += direction*5; if(option_values[row]<0) option_values[row]=0; if(option_values[row]>200) option_values[row]=200; break;
-  case 7: option_values[row] += direction; if(option_values[row]<0) option_values[row]=0; if(option_values[row]>99) option_values[row]=99; break;
-  case 8: option_values[row] += direction*100; if(option_values[row]<0) option_values[row]=0; if(option_values[row]>5000) option_values[row]=5000; break;
-  case 19: case 20: option_values[row] += direction*8; if(option_values[row]<8) option_values[row]=8; if(option_values[row]>4096) option_values[row]=4096; break;
-  case 24: option_values[row] += direction; if(option_values[row]<0) option_values[row]=9; if(option_values[row]>9) option_values[row]=0; break;
- }
+void ui_handle_adjust(unsigned int tab, unsigned int row, int direction)
+{
+    if (tab != 2 || row >= 31 || !direction) return;
+    switch (row) {
+        case 1:
+            option_values[row] += direction;
+            if (option_values[row] < 0) option_values[row] = 0;
+            if (option_values[row] > 999) option_values[row] = 999;
+            break;
+        case 4:
+            option_values[row] += direction * 5;
+            if (option_values[row] < 0) option_values[row] = 0;
+            if (option_values[row] > 200) option_values[row] = 200;
+            break;
+        case 7:
+            option_values[row] += direction;
+            if (option_values[row] < 0) option_values[row] = 0;
+            if (option_values[row] > 99) option_values[row] = 99;
+            break;
+        case 8:
+            option_values[row] += direction * 100;
+            if (option_values[row] < 0) option_values[row] = 0;
+            if (option_values[row] > 5000) option_values[row] = 5000;
+            break;
+        case 19:
+        case 20:
+            option_values[row] += direction * 8;
+            if (option_values[row] < 8) option_values[row] = 8;
+            if (option_values[row] > 4096) option_values[row] = 4096;
+            break;
+        case 24:
+            option_values[row] += direction;
+            if (option_values[row] < 0) option_values[row] = 0;
+            if (option_values[row] > 9) option_values[row] = 9;
+            break;
+    }
 }
 
-void ui_handle_action(unsigned int tab, unsigned int row) {
- unsigned int i;
- if(tab==0 && row>0 && row<7) {
-  if(fixture_cheats[row].length && !(fixture_cheats[row].flags & CHEAT_CONSTANT)) fixture_cheats[row].flags ^= CHEAT_SELECTED;
-  cfg.cheat_status=0; for(i=1;i<7;i++) if(fixture_cheats[i].flags & CHEAT_SELECTED) cfg.cheat_status=1;
- } else if(tab==1 && row<7) {
-  searcher_last_action=row+1;
-  if(row==0) { searcher_mode=0; searcher_runs++; }
-  else if(row>=1 && row<=3) { searcher_mode=1; searcher_runs++; }
-  else if(row==4) { searcher_mode=2; searcher_runs++; }
-  else if(row==5) searcher_mode=(searcher_mode+1)%3;
-  else if(row==6) { searcher_runs=0; searcher_last_action=0; }
- } else if(tab==2 && row<31) {
-  switch(row) {
-   case 0: case 3: case 5: case 6: case 9: case 21: option_values[row]=!option_values[row]; break;
-   case 1: preview_dump_count++; option_values[row]++; break;
-   case 4: option_values[row]=option_values[row]>=60?1:option_values[row]+1; break;
-   case 7: option_values[row]=(option_values[row]+1)%5; break;
-   case 8: option_values[row]=option_values[row]>=60?10:option_values[row]+10; break;
-   case 19: option_values[row]=option_values[row]>=1000?100:option_values[row]+100; break;
-   case 20: option_values[row]=option_values[row]>=2000?100:option_values[row]+100; break;
-  }
- } else if(tab==3) menu.bd.view=!menu.bd.view;
+void ui_handle_action(unsigned int tab, unsigned int row)
+{
+    unsigned int i;
+    if (tab == 0 && row > 0 && row < 7) {
+        if (fixture_cheats[row].length && !(fixture_cheats[row].flags & CHEAT_CONSTANT))
+            fixture_cheats[row].flags ^= CHEAT_SELECTED;
+        cfg.cheat_status = 0;
+        for (i = 1; i < 7; ++i)
+            if (fixture_cheats[i].flags & CHEAT_SELECTED) cfg.cheat_status = 1;
+    } else if (tab == 1 && row < 7) {
+        searcher_last_action = row + 1;
+        if (row == 0) { searcher_mode = 0; searcher_runs++; }
+        else if (row >= 1 && row <= 3) { searcher_mode = 1; searcher_runs++; }
+        else if (row == 4) { searcher_mode = 2; searcher_runs++; }
+        else if (row == 5) searcher_mode = (searcher_mode + 1) % 3;
+        else if (row == 6) { searcher_runs = 0; searcher_last_action = 0; }
+    } else if (tab == 2 && row < 31) {
+        switch (row) {
+            case 0: case 3: case 5: case 6: case 9: case 21:
+                option_values[row] = !option_values[row];
+                break;
+            case 1:
+                preview_dump_count++;
+                option_values[row]++;
+                break;
+            case 7:
+                option_values[row] = (option_values[row] + 1) % 5;
+                break;
+            default:
+                /* Other operations are intentionally inert in the EBOOT. */
+                break;
+        }
+    } else if (tab == 3) {
+        menu.bd.view = !menu.bd.view;
+    }
 }
 
 static void row_prefix(int selected, int row)
