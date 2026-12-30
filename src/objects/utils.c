@@ -4,7 +4,6 @@
 #include <pspdisplay.h>
 #include <pspdisplay_kernel.h>
 #include <string.h>
-#include <ctype.h>
 #include <psputils.h>
 #include "common.h"
 
@@ -215,6 +214,10 @@ SceUID load_start_module(const char *file) {
 	return mod_id;
 }
 
+static u8 tempar_ascii_tolower(u8 c) {
+    return (c >= 'A' && c <= 'Z') ? (u8)(c + ('a' - 'A')) : c;
+}
+
 int _strnicmp(const char *pStr1, const char *pStr2, unsigned int count) {
     u8 c1, c2;
     int v;
@@ -226,8 +229,8 @@ int _strnicmp(const char *pStr1, const char *pStr2, unsigned int count) {
         c1 = (u8)*pStr1++;
         c2 = (u8)*pStr2++;
         if(c1 == '_') c1 = '-';
-		if(c2 == '_') c2 = '-';
-        v = tolower(c1) - tolower(c2);
+        if(c2 == '_') c2 = '-';
+        v = tempar_ascii_tolower(c1) - tempar_ascii_tolower(c2);
     } while ((v == 0) && (c1 != '\0') && (--count > 0));
 
     return v;
