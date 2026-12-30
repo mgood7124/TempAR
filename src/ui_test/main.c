@@ -38,7 +38,13 @@ static unsigned int selected_tab;
 static unsigned int selected_row;
 static unsigned int previous_buttons;
 
-static int option_row_selectable(unsigned int row)\n{\n    static const unsigned char selectable[31] = {1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,1,1,1,0,1,1,1,0,1,1,0,1,1,0,1,1};\n    return row < 31 && selectable[row];\n}\n\nstatic unsigned int row_count(void)
+static int option_row_selectable(unsigned int row)
+{
+    static const unsigned char selectable[31] = {1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,1,1,1,0,1,1,1,0,1,1,0,1,1,0,1,1};
+    return row < 31 && selectable[row];
+}
+
+static unsigned int row_count(void)
 {
     switch (selected_tab) {
         case 0: return 7;
