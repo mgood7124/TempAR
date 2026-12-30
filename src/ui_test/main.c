@@ -68,18 +68,21 @@ static void init_preview_state(void)
     memset(&colors, 0, sizeof(colors));
     memset(&lang, 0, sizeof(lang));
 
-    colors.bgcolor = 0xFF101010;
-    colors.linecolor = 0xFF808080;
-    colors.color01 = 0xFFFF6060;
-    colors.color02 = 0xFFE0E0E0;
-    colors.color03 = 0xFFFF6060;
-    colors.color04 = 0xFFB0B0B0;
-    colors.color05 = 0xFFFF6060;
-    colors.color06 = 0xFF6090FF;
-    colors.color07 = 0xFF60FF60;
-    colors.color08 = 0xFF60FF60;
-    colors.color09 = 0xFF60FF60;
-    colors.color10 = 0xFF60D0D0;
+    /* Match config_reset() in src/objects/config.c exactly. */
+    colors.bgcolor = 0xFF442F18;
+    colors.linecolor = 0xFFFFFFFF;
+    colors.color01 = 0xFF0072FF;
+    colors.color01_to = 0x00000202;
+    colors.color02 = 0xFFFFFFFF;
+    colors.color02_to = 0x00020202;
+    colors.color03 = 0xFF0072FF;
+    colors.color04 = 0xFFFFFFFF;
+    colors.color05 = 0xFF0072FF;
+    colors.color06 = 0xFFFF0000;
+    colors.color07 = 0xFF00FF00;
+    colors.color08 = 0xFF21FF00;
+    colors.color09 = 0xFF21FF00;
+    colors.color10 = 0xFFFFFF00;
 
     lang.tabs.cheater = (char *)tab_names[0];
     lang.tabs.searcher = (char *)tab_names[1];
