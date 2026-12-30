@@ -211,7 +211,8 @@ int main(void)
             selected_tab = (selected_tab + 1) % 5;
             selected_row = 0;
         } else if (buttons & PSP_CTRL_CROSS) {
-            ui_handle_action(selected_tab, selected_row);
+            if (selected_tab == 2 && selected_row == 30) done = 1;
+            else ui_handle_action(selected_tab, selected_row);
         } else if (buttons & PSP_CTRL_CIRCLE) {
             done = 1;
         }
