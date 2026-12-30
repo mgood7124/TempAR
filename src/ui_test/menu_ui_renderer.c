@@ -87,12 +87,20 @@ static Cheat fixture_cheats[] = {
     {"Example one-shot code", 0, 8, 1, CHEAT_SELECTED}
 };
 static const int option_count = 31;
+static unsigned int searcher_runs;
+static unsigned int searcher_last_action;
+static unsigned int searcher_mode;
 static int option_values[31] = {0,0,0,1,10,0,0,0,30,0,0,0,0,0,0,0,0,0,0,500,1000,0,0,0,0,0,0,0,0,0,0};
 void ui_handle_action(unsigned int tab, unsigned int row) {
  unsigned int i;
  if(tab==0 && row>0 && row<7) {
   if(fixture_cheats[row].length && !(fixture_cheats[row].flags & CHEAT_CONSTANT)) fixture_cheats[row].flags ^= CHEAT_SELECTED;
   cfg.cheat_status=0; for(i=1;i<7;i++) if(fixture_cheats[i].flags & CHEAT_SELECTED) cfg.cheat_status=1;
+ } else if(tab==1 && row<7) {
+  searcher_last_action=row+1;
+  if(row==5) searcher_mode=(searcher_mode+1)%3;
+  else if(row==6) { searcher_runs=0; searcher_last_action=0; }
+  else searcher_runs++;
  } else if(tab==2 && row<31) {
   switch(row) {
    case 0: case 3: case 5: case 6: case 9: case 21: option_values[row]=!option_values[row]; break;
@@ -164,10 +172,14 @@ void ui_render_searcher(unsigned int selected)
     pspDebugScreenPrintf("  %s",lang.searcher.search_history);
     line_print(14);
     pspDebugScreenSetTextColor(colors.color02);
-    pspDebugScreenPrintf("  %s",lang.searcher.no_search_history);
+    if(searcher_runs) pspDebugScreenPrintf("  Preview actions: %u  Last action: %u",searcher_runs,searcher_last_action);
+    else pspDebugScreenPrintf("  %s",lang.searcher.no_search_history);
+    line_print(16);
+    pspDebugScreenSetTextColor(colors.color02);
+    pspDebugScreenPrintf("  Search mode: %s",searcher_mode==0?"Exact value":(searcher_mode==1?"Unknown value":"Text"));
     line_print(29);
     pspDebugScreenSetTextColor(colors.color06);
-    pspDebugScreenPrintf("  Search engine disabled in standalone EBOOT");
+    pspDebugScreenPrintf("  Preview only - no game memory is scanned");
 }
 
 void ui_render_options(unsigned int selected)
