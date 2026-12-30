@@ -90,6 +90,7 @@ static const int option_count = 31;
 static unsigned int searcher_runs;
 static unsigned int searcher_last_action;
 static unsigned int searcher_mode;
+static const char *const searcher_action_names[7] = {"Find exact value", "Find unknown value", "Find unknown 16-bit value", "Find unknown 32-bit value", "Find text", "Search settings", "Reset search"};
 static int option_values[31] = {0,0,0,1,10,0,0,0,30,0,0,0,0,0,0,0,0,0,0,500,1000,0,0,0,0,0,0,0,0,0,0};
 void ui_handle_action(unsigned int tab, unsigned int row) {
  unsigned int i;
@@ -98,9 +99,11 @@ void ui_handle_action(unsigned int tab, unsigned int row) {
   cfg.cheat_status=0; for(i=1;i<7;i++) if(fixture_cheats[i].flags & CHEAT_SELECTED) cfg.cheat_status=1;
  } else if(tab==1 && row<7) {
   searcher_last_action=row+1;
-  if(row==5) searcher_mode=(searcher_mode+1)%3;
+  if(row==0) { searcher_mode=0; searcher_runs++; }
+  else if(row>=1 && row<=3) { searcher_mode=1; searcher_runs++; }
+  else if(row==4) { searcher_mode=2; searcher_runs++; }
+  else if(row==5) searcher_mode=(searcher_mode+1)%3;
   else if(row==6) { searcher_runs=0; searcher_last_action=0; }
-  else searcher_runs++;
  } else if(tab==2 && row<31) {
   switch(row) {
    case 0: case 3: case 5: case 6: case 9: case 21: option_values[row]=!option_values[row]; break;
@@ -172,7 +175,7 @@ void ui_render_searcher(unsigned int selected)
     pspDebugScreenPrintf("  %s",lang.searcher.search_history);
     line_print(14);
     pspDebugScreenSetTextColor(colors.color02);
-    if(searcher_runs) pspDebugScreenPrintf("  Preview actions: %u  Last action: %u",searcher_runs,searcher_last_action);
+    if(searcher_runs) pspDebugScreenPrintf("  Preview searches: %u  Last: %s",searcher_runs,searcher_action_names[searcher_last_action-1]);
     else pspDebugScreenPrintf("  %s",lang.searcher.no_search_history);
     line_print(16);
     pspDebugScreenSetTextColor(colors.color02);
