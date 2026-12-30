@@ -32,6 +32,7 @@ extern void ui_render_searcher(unsigned int selected);
 extern void ui_render_options(unsigned int selected);
 extern void ui_render_browser(unsigned int selected);
 extern void ui_render_credits(unsigned int selected);
+extern void ui_handle_action(unsigned int tab, unsigned int row);
 
 static unsigned int selected_tab;
 static unsigned int selected_row;
@@ -168,7 +169,7 @@ static void draw_preview(void)
     line_print(30);
     pspDebugScreenSetTextColor(colors.color06);
     pspDebugScreenSetXY(0, 32);
-    pspDebugScreenPrintf("  D-pad: navigate  L/R: tabs  Circle: exit");
+    pspDebugScreenPrintf("  D-pad: navigate  L/R: tabs  Cross: select  Circle: exit");
 }
 
 int main(void)
@@ -195,6 +196,8 @@ int main(void)
         } else if (buttons & PSP_CTRL_RIGHT) {
             selected_tab = (selected_tab + 1) % 5;
             selected_row = 0;
+        } else if (buttons & PSP_CTRL_CROSS) {
+            ui_handle_action(selected_tab, selected_row);
         } else if (buttons & PSP_CTRL_CIRCLE) {
             done = 1;
         }
