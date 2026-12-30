@@ -92,7 +92,9 @@ static unsigned int searcher_last_action;
 static unsigned int searcher_mode;
 static const char *const searcher_action_names[7] = {"Find exact value", "Find unknown value", "Find unknown 16-bit value", "Find unknown 32-bit value", "Find text", "Search settings", "Reset search"};
 static int option_values[31] = {0,0,0,1,10,0,0,0,30,0,0,0,0,0,0,0,0,0,0,500,1000,0,0,0,0,0,0,0,0,0,0};
-void ui_handle_action(unsigned int tab, unsigned int row) {
+static const unsigned char option_selectable[31] = {1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,1,1,1,0,1,1,1,0,1,1,0,1,1,0,1,1};
+static unsigned int preview_dump_count;
+void ui_handle_adjust(unsigned int tab, unsigned int row, int direction) {\n if(tab!=2 || row>=31 || !direction) return;\n switch(row) {\n  case 1: option_values[row] += direction; if(option_values[row]<0) option_values[row]=0; break;\n  case 4: option_values[row] += direction*5; if(option_values[row]<0) option_values[row]=0; if(option_values[row]>60) option_values[row]=60; break;\n  case 7: option_values[row] += direction; if(option_values[row]<0) option_values[row]=0; if(option_values[row]>99) option_values[row]=99; break;\n  case 8: option_values[row] += direction*100; if(option_values[row]<0) option_values[row]=0; if(option_values[row]>500) option_values[row]=500; break;\n  case 19: case 20: option_values[row] += direction*8; if(option_values[row]<8) option_values[row]=8; if(option_values[row]>4096) option_values[row]=4096; break;\n  case 24: option_values[row] += direction; if(option_values[row]<0) option_values[row]=9; if(option_values[row]>9) option_values[row]=0; break;\n }\n}\n\nvoid ui_handle_action(unsigned int tab, unsigned int row) {
  unsigned int i;
  if(tab==0 && row>0 && row<7) {
   if(fixture_cheats[row].length && !(fixture_cheats[row].flags & CHEAT_CONSTANT)) fixture_cheats[row].flags ^= CHEAT_SELECTED;
@@ -106,7 +108,7 @@ void ui_handle_action(unsigned int tab, unsigned int row) {
   else if(row==6) { searcher_runs=0; searcher_last_action=0; }
  } else if(tab==2 && row<31) {
   switch(row) {
-   case 0: case 3: case 5: case 6: case 9: case 21: option_values[row]=!option_values[row]; break;
+   case 0: case 3: case 5: case 6: case 9: case 21: option_values[row]=!option_values[row]; break;\n   case 1: preview_dump_count++; break;
    case 4: option_values[row]=option_values[row]>=60?1:option_values[row]+1; break;
    case 7: option_values[row]=(option_values[row]+1)%5; break;
    case 8: option_values[row]=option_values[row]>=60?10:option_values[row]+10; break;
