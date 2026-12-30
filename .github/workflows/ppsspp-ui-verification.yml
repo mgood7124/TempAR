@@ -14,10 +14,6 @@ on:
       - ".github/workflows/ppsspp-ui-verification.yml"
   workflow_dispatch:
 
-# Keep only the newest run for each workflow/ref; superseded runs are cancelled.
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
 
 permissions:
   contents: read
