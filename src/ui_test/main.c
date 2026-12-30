@@ -172,10 +172,10 @@ static void draw_preview(void)
         case 3: ui_render_browser(selected_row); break;
         default: ui_render_credits(selected_row); break;
     }
-    line_print(30);
-    pspDebugScreenSetTextColor(colors.color06);
-    pspDebugScreenSetXY(0, 32);
-    pspDebugScreenPrintf("  D-pad: navigate  L/R: adjust options  L/R triggers: tabs  Cross: select  Circle: exit");
+    line_print(32);
+    pspDebugScreenSetTextColor(colors.color01);
+    pspDebugScreenSetXY(0, 33);
+    pspDebugScreenPrintf("X = Select; O = Cancel/Return to Game");
 }
 
 int main(void)
