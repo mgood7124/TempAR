@@ -35,7 +35,7 @@ extern void ui_render_credits(unsigned int selected);
 extern void ui_handle_action(unsigned int tab, unsigned int row);
 extern void ui_handle_adjust(unsigned int tab, unsigned int row, int direction);
 
-static unsigned int selected_tab;
+static unsigned int selected_tab = 2;
 static unsigned int selected_row;
 static unsigned int previous_buttons;
 
@@ -59,7 +59,7 @@ static unsigned int row_count(void)
 char *gameid_get(char force_refresh)
 {
     (void)force_refresh;
-    return "UI TEST";
+    return "SLES-02444";
 }
 
 static void init_preview_state(void)
