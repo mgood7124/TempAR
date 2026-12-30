@@ -97,10 +97,10 @@ static unsigned int preview_dump_count;
 void ui_handle_adjust(unsigned int tab, unsigned int row, int direction) {
  if(tab!=2 || row>=31 || !direction) return;
  switch(row) {
-  case 1: option_values[row] += direction; if(option_values[row]<0) option_values[row]=0; break;
-  case 4: option_values[row] += direction*5; if(option_values[row]<0) option_values[row]=0; if(option_values[row]>60) option_values[row]=60; break;
+  case 1: option_values[row] += direction; if(option_values[row]<0) option_values[row]=0; if(option_values[row]>999) option_values[row]=999; break;
+  case 4: option_values[row] += direction*5; if(option_values[row]<0) option_values[row]=0; if(option_values[row]>200) option_values[row]=200; break;
   case 7: option_values[row] += direction; if(option_values[row]<0) option_values[row]=0; if(option_values[row]>99) option_values[row]=99; break;
-  case 8: option_values[row] += direction*100; if(option_values[row]<0) option_values[row]=0; if(option_values[row]>500) option_values[row]=500; break;
+  case 8: option_values[row] += direction*100; if(option_values[row]<0) option_values[row]=0; if(option_values[row]>5000) option_values[row]=5000; break;
   case 19: case 20: option_values[row] += direction*8; if(option_values[row]<8) option_values[row]=8; if(option_values[row]>4096) option_values[row]=4096; break;
   case 24: option_values[row] += direction; if(option_values[row]<0) option_values[row]=9; if(option_values[row]>9) option_values[row]=0; break;
  }
@@ -121,7 +121,7 @@ void ui_handle_action(unsigned int tab, unsigned int row) {
  } else if(tab==2 && row<31) {
   switch(row) {
    case 0: case 3: case 5: case 6: case 9: case 21: option_values[row]=!option_values[row]; break;
-   case 1: preview_dump_count++; break;
+   case 1: preview_dump_count++; option_values[row]++; break;
    case 4: option_values[row]=option_values[row]>=60?1:option_values[row]+1; break;
    case 7: option_values[row]=(option_values[row]+1)%5; break;
    case 8: option_values[row]=option_values[row]>=60?10:option_values[row]+10; break;
@@ -210,7 +210,7 @@ void ui_render_options(unsigned int selected)
         row_prefix((int)selected,n);
         switch(n) {
             case 0: pspDebugScreenPrintf(lang.options.pause_game,option_values[n]?lang.misc._true:lang.misc._false); break;
-            case 1: pspDebugScreenPrintf("%s",lang.options.dump_ram); break;
+            case 1: pspDebugScreenPrintf("Dump RAM preview #%i (no file written)",option_values[n]); break;
             case 2: pspDebugScreenPrintf("%s",lang.options.dump_kmem); break;
             case 3: pspDebugScreenPrintf(lang.options.real_addressing,option_values[n]?lang.misc._true:lang.misc._false); break;
             case 4: pspDebugScreenPrintf(lang.options.cheat_hz,option_values[n]); break;
@@ -230,7 +230,7 @@ void ui_render_options(unsigned int selected)
             case 20: pspDebugScreenPrintf(lang.options.max_blocks,option_values[n]); break;
             case 21: pspDebugScreenPrintf(lang.options.enable_autooff,option_values[n]?lang.misc._true:lang.misc._false); break;
             case 23: pspDebugScreenPrintf("%s (disabled)",lang.options.save_cheats); break;
-            case 24: pspDebugScreenPrintf("%s (disabled)",lang.options.load_cheats); break;
+            case 24: pspDebugScreenPrintf("%s (file %i, preview only)",lang.options.load_cheats,option_values[n]); break;
             case 26: pspDebugScreenPrintf("%s",lang.options.reset_settings); break;
             case 27: pspDebugScreenPrintf("%s",lang.options.save_settings); break;
             case 28: pspDebugScreenPrintf("%s",lang.options.system_tools); break;
