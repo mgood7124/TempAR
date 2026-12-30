@@ -4,6 +4,7 @@
 #include <pspdisplay.h>
 #include <pspdisplay_kernel.h>
 #include <string.h>
+#include <ctype.h>
 #include <psputils.h>
 #include "common.h"
 
@@ -148,17 +149,32 @@ uidControlBlock *find_uid_control_block_by_name(const char *name, const char *pa
 	uidControlBlock *entry;
 	uidControlBlock *end;
 
-	entry = SysMemForKernel_536AD5E1();
+	/* Resolve the firmware-private UID root accessor at runtime. */
+	typedef uidControlBlock *(*SysMemForKernel536AD5E1)(void);
+	SysMemForKernel536AD5E1 get_uid_root = (SysMemForKernel536AD5E1)
+		map_function("sceSystemMemoryManager", "SysMemForKernel", 0x536AD5E1, NULL);
+
+	if(!get_uid_root)
+		return NULL;
+
+	entry = get_uid_root();
+	if(!entry || !entry->parent)
+		return NULL;
 	
 	entry = entry->parent;
 	end = entry;
 	entry = entry->nextEntry;
 
 	do {
+		if(!entry)
+			return NULL;
+
 		if(entry->nextChild != entry) {
 			do {
 				uidControlBlock  *ret = NULL;
 				entry = entry->nextChild;
+				if(!entry)
+					return NULL;
 
 				if(name) {
 					if (strcmp(entry->name, name) == 0) {
@@ -180,6 +196,8 @@ uidControlBlock *find_uid_control_block_by_name(const char *name, const char *pa
 		}
 
 		entry = entry->nextEntry;
+		if(!entry)
+			return NULL;
 	} while (entry->nextEntry != end);
 
 	return 0;
@@ -205,8 +223,8 @@ int _strnicmp(const char *pStr1, const char *pStr2, unsigned int count) {
         return 0;
 
     do {
-        c1 = *pStr1++;
-        c2 = *pStr2++;
+        c1 = (u8)*pStr1++;
+        c2 = (u8)*pStr2++;
         if(c1 == '_') c1 = '-';
 		if(c2 == '_') c2 = '-';
         v = tolower(c1) - tolower(c2);
@@ -247,7 +265,8 @@ int get_registry_value(const char *dir, const char *name, int *val) {
 		REGHANDLE hd;
 		if(sceRegOpenCategory(h, dir, 2, &hd) == 0) {
 			REGHANDLE hk;
-			u32 type, size;
+			u32 type;
+			SceSize size;
 
 			if(sceRegGetKeyInfo(hd, name, &hk, &type, &size) == 0) {
 				if(sceRegGetKeyValue(hd, hk, val, 4) == 0) {
