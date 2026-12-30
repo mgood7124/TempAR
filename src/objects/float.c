@@ -39,7 +39,7 @@ static int is_inf(void *address) {
 	int exp;
 	int mantissa;
 
-	conv = *((unsigned int *) val);
+	conv = *((unsigned int *) address);
 	sign = (conv >> 31) & 1;
 
 	exp = (conv >> 23) & 0xff;
