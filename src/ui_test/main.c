@@ -32,7 +32,8 @@ extern void ui_render_searcher(unsigned int selected);
 extern void ui_render_options(unsigned int selected);
 extern void ui_render_browser(unsigned int selected);
 extern void ui_render_credits(unsigned int selected);
-extern void ui_handle_action(unsigned int tab, unsigned int row);\nextern void ui_handle_adjust(unsigned int tab, unsigned int row, int direction);
+extern void ui_handle_action(unsigned int tab, unsigned int row);
+extern void ui_handle_adjust(unsigned int tab, unsigned int row, int direction);
 
 static unsigned int selected_tab;
 static unsigned int selected_row;
