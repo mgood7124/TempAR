@@ -77,7 +77,7 @@ void layout_heading(void)
 }
 
 #define ROWS 26
-static const Cheat fixture_cheats[] = {
+static Cheat fixture_cheats[] = {
     {"Example cheat folder", 0, 0, 0, FOLDER_EXPANDED | FOLDER_MULTI_SELECT},
     {"Infinite Health", 0, 0, 2, CHEAT_SELECTED},
     {"Infinite Ammo", 0, 2, 2, 0},
@@ -87,6 +87,23 @@ static const Cheat fixture_cheats[] = {
     {"Example one-shot code", 0, 8, 1, CHEAT_SELECTED}
 };
 static const int option_count = 31;
+static int option_values[31] = {0,0,0,1,10,0,0,0,30,0,0,0,0,0,0,0,0,0,0,500,1000,0,0,0,0,0,0,0,0,0,0};
+void ui_handle_action(unsigned int tab, unsigned int row) {
+ unsigned int i;
+ if(tab==0 && row>0 && row<7) {
+  if(fixture_cheats[row].length && !(fixture_cheats[row].flags & CHEAT_CONSTANT)) fixture_cheats[row].flags ^= CHEAT_SELECTED;
+  cfg.cheat_status=0; for(i=1;i<7;i++) if(fixture_cheats[i].flags & CHEAT_SELECTED) cfg.cheat_status=1;
+ } else if(tab==2 && row<31) {
+  switch(row) {
+   case 0: case 3: case 5: case 6: case 9: case 21: option_values[row]=!option_values[row]; break;
+   case 4: option_values[row]=option_values[row]>=60?1:option_values[row]+1; break;
+   case 7: option_values[row]=(option_values[row]+1)%5; break;
+   case 8: option_values[row]=option_values[row]>=60?10:option_values[row]+10; break;
+   case 19: option_values[row]=option_values[row]>=1000?100:option_values[row]+100; break;
+   case 20: option_values[row]=option_values[row]>=2000?100:option_values[row]+100; break;
+  }
+ } else if(tab==3) menu.bd.view=!menu.bd.view;
+}
 
 static void row_prefix(int selected, int row)
 {
@@ -162,16 +179,16 @@ void ui_render_options(unsigned int selected)
         pspDebugScreenSetXY(0,3+i);
         row_prefix((int)selected,n);
         switch(n) {
-            case 0: pspDebugScreenPrintf(lang.options.pause_game,lang.misc._false); break;
+            case 0: pspDebugScreenPrintf(lang.options.pause_game,option_values[n]?lang.misc._true:lang.misc._false); break;
             case 1: pspDebugScreenPrintf("%s",lang.options.dump_ram); break;
             case 2: pspDebugScreenPrintf("%s",lang.options.dump_kmem); break;
-            case 3: pspDebugScreenPrintf(lang.options.real_addressing,lang.misc._true); break;
-            case 4: pspDebugScreenPrintf(lang.options.cheat_hz,(int)cfg.cheat_hz); break;
-            case 5: pspDebugScreenPrintf(lang.options.hijack_pspar_buttons,lang.misc._false); break;
-            case 6: pspDebugScreenPrintf(lang.options.hb_all_pbps,lang.misc._false); break;
-            case 7: pspDebugScreenPrintf(lang.options.load_color_file,(int)cfg.color_file); break;
-            case 8: pspDebugScreenPrintf(lang.options.max_text_viewer_lines,(int)cfg.max_text_rows); break;
-            case 9: pspDebugScreenPrintf(lang.options.swap_xo,lang.misc._false); break;
+            case 3: pspDebugScreenPrintf(lang.options.real_addressing,option_values[n]?lang.misc._true:lang.misc._false); break;
+            case 4: pspDebugScreenPrintf(lang.options.cheat_hz,option_values[n]); break;
+            case 5: pspDebugScreenPrintf(lang.options.hijack_pspar_buttons,option_values[n]?lang.misc._true:lang.misc._false); break;
+            case 6: pspDebugScreenPrintf(lang.options.hb_all_pbps,option_values[n]?lang.misc._true:lang.misc._false); break;
+            case 7: pspDebugScreenPrintf(lang.options.load_color_file,option_values[n]); break;
+            case 8: pspDebugScreenPrintf(lang.options.max_text_viewer_lines,option_values[n]); break;
+            case 9: pspDebugScreenPrintf(lang.options.swap_xo,option_values[n]?lang.misc._true:lang.misc._false); break;
             case 10: pspDebugScreenPrintf("%s - %s",lang.options.usb,lang.misc.not_supported); break;
             case 11: pspDebugScreenPrintf("%s",lang.options.corrupt_psid); break;
             case 12: pspDebugScreenPrintf("%s",lang.options.load_memory_patch); break;
@@ -179,9 +196,9 @@ void ui_render_options(unsigned int selected)
             case 15: pspDebugScreenPrintf("%s",lang.options.change_menu_key); break;
             case 16: pspDebugScreenPrintf("%s",lang.options.change_trigger_key); break;
             case 17: pspDebugScreenPrintf("%s",lang.options.change_screenshot_key); break;
-            case 19: pspDebugScreenPrintf(lang.options.max_cheats,(int)cfg.max_cheats); break;
-            case 20: pspDebugScreenPrintf(lang.options.max_blocks,(int)cfg.max_blocks); break;
-            case 21: pspDebugScreenPrintf(lang.options.enable_autooff,lang.misc._false); break;
+            case 19: pspDebugScreenPrintf(lang.options.max_cheats,option_values[n]); break;
+            case 20: pspDebugScreenPrintf(lang.options.max_blocks,option_values[n]); break;
+            case 21: pspDebugScreenPrintf(lang.options.enable_autooff,option_values[n]?lang.misc._true:lang.misc._false); break;
             case 23: pspDebugScreenPrintf("%s (disabled)",lang.options.save_cheats); break;
             case 24: pspDebugScreenPrintf("%s (disabled)",lang.options.load_cheats); break;
             case 26: pspDebugScreenPrintf("%s",lang.options.reset_settings); break;
