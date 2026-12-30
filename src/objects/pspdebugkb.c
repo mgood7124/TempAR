@@ -13,6 +13,7 @@
  
 #include <pspdebug.h>
 #include <pspctrl.h>
+#include <psppower.h>
 #include <stdio.h>
 #include <string.h>
 #include "common.h"
