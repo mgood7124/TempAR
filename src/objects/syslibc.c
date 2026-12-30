@@ -3,7 +3,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <ctype.h>
 #include <stdarg.h>
 #include "common.h"
 
@@ -45,16 +44,14 @@ int snprintf(char *buf, size_t n, const char *fmt, ...) {
 }
 
 int strcasecmp(const char *s1, const char *s2) {
-	register char ss1, ss2;
-	
-	while((ss1 = toupper(*s1)) == (ss2 = toupper(*s2))) {
-		if(*s1 == '\0') {
-			return 0;
-		} else {
-			s1++;
-			s2++;
-		}
+	unsigned char c1, c2;
+
+	while(1) {
+		c1 = (unsigned char)*s1++;
+		c2 = (unsigned char)*s2++;
+		if(c1 >= 'a' && c1 <= 'z') c1 = (unsigned char)(c1 - ('a' - 'A'));
+		if(c2 >= 'a' && c2 <= 'z') c2 = (unsigned char)(c2 - ('a' - 'A'));
+		if(c1 != c2 || c1 == '\0')
+			return (int)c1 - (int)c2;
 	}
-	
-	return ss1 - ss2;
 }
