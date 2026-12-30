@@ -72,7 +72,7 @@ void layout_heading(void)
     line_print(-1);
 }
 
-#define ROWS 26
+#define ROWS 29
 static Cheat fixture_cheats[] = {
     {"Example cheat folder", 0, 0, 0, FOLDER_EXPANDED | FOLDER_MULTI_SELECT},
     {"Infinite Health", 0, 0, 2, CHEAT_SELECTED},
@@ -243,22 +243,22 @@ void ui_render_options(unsigned int selected)
         pspDebugScreenSetXY(0,3+i);
         row_prefix((int)selected,n);
         switch(n) {
-            case 0: pspDebugScreenPrintf(lang.options.pause_game,option_values[n]?lang.misc._true:lang.misc._false); break;
-            case 1: pspDebugScreenPrintf("Dump RAM preview #%i (no file written)",option_values[n]); break;
-            case 2: pspDebugScreenPrintf("%s",lang.options.dump_kmem); break;
-            case 3: pspDebugScreenPrintf(lang.options.real_addressing,option_values[n]?lang.misc._true:lang.misc._false); break;
-            case 4: pspDebugScreenPrintf(lang.options.cheat_hz,option_values[n]); break;
-            case 5: pspDebugScreenPrintf(lang.options.hijack_pspar_buttons,option_values[n]?lang.misc._true:lang.misc._false); break;
-            case 6: pspDebugScreenPrintf(lang.options.hb_all_pbps,option_values[n]?lang.misc._true:lang.misc._false); break;
-            case 7: pspDebugScreenPrintf(lang.options.load_color_file,option_values[n]); break;
-            case 8: pspDebugScreenPrintf(lang.options.max_text_viewer_lines,option_values[n]); break;
-            case 9: pspDebugScreenPrintf(lang.options.swap_xo,option_values[n]?lang.misc._true:lang.misc._false); break;
-            case 10: pspDebugScreenPrintf("%s - %s",lang.options.usb,lang.misc.not_supported); break;
-            case 11: pspDebugScreenPrintf("%s",lang.options.corrupt_psid); break;
-            case 12: pspDebugScreenPrintf("%s",lang.options.load_memory_patch); break;
-            case 13: pspDebugScreenPrintf(lang.options.change_language,lang.info.name,lang.info.author); break;
-            case 15: pspDebugScreenPrintf("%s",lang.options.change_menu_key); break;
-            case 16: pspDebugScreenPrintf("%s",lang.options.change_trigger_key); break;
+            case 0: pspDebugScreenPrintf("Pause Game? %s",option_values[n]?lang.misc._true:lang.misc._false); break;
+            case 1: pspDebugScreenPrintf("Add New Cheat #%i line(s) long",option_values[n]); break;
+            case 2: pspDebugScreenPrintf("Dump RAM? Slot #%i",option_values[n]); break;
+            case 3: pspDebugScreenPrintf("Dump Kernel/Boot Memory"); break;
+            case 4: pspDebugScreenPrintf("Real addressing? %s",option_values[n]?lang.misc._true:lang.misc._false); break;
+            case 5: pspDebugScreenPrintf("Cheat Hz? %i/1000 seconds",option_values[n]); break;
+            case 6: pspDebugScreenPrintf("Hijack PSPAR buttons? %s",option_values[n]?lang.misc._true:lang.misc._false); break;
+            case 7: pspDebugScreenPrintf("Collapse folders on cheat load? %s",option_values[n]?lang.misc._true:lang.misc._false); break;
+            case 8: pspDebugScreenPrintf("Create HB Game IDs for all PBPs? %s",option_values[n]?lang.misc._true:lang.misc._false); break;
+            case 9: pspDebugScreenPrintf("Load color file %i",option_values[n]); break;
+            case 10: pspDebugScreenPrintf("Max Text Viewer Lines? %i",option_values[n]); break;
+            case 11: pspDebugScreenPrintf("Swap X/O? %s",option_values[n]?lang.misc._true:lang.misc._false); break;
+            case 12: pspDebugScreenPrintf("USB (%s)",lang.misc.not_supported); break;
+            case 13: pspDebugScreenPrintf("Corrupt PSID (%s)",lang.misc.not_supported); break;
+            case 15: pspDebugScreenPrintf("Load Memory Patch"); break;
+            case 16: pspDebugScreenPrintf(lang.options.change_language,lang.info.name,lang.info.author); break;
             case 17: pspDebugScreenPrintf("%s",lang.options.change_screenshot_key); break;
             case 19: pspDebugScreenPrintf(lang.options.max_cheats,option_values[n]); break;
             case 20: pspDebugScreenPrintf(lang.options.max_blocks,option_values[n]); break;
