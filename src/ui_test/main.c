@@ -186,13 +186,21 @@ int main(void)
         buttons = read_pressed();
 
         if (buttons & PSP_CTRL_UP) {
-            selected_row = selected_row ? selected_row - 1 : row_count() - 1;
+            unsigned int n = 0;
+            do { selected_row = selected_row ? selected_row - 1 : row_count() - 1; }
+            while (selected_tab == 2 && !option_row_selectable(selected_row) && ++n < 31);
         } else if (buttons & PSP_CTRL_DOWN) {
-            selected_row = (selected_row + 1) % row_count();
+            unsigned int n = 0;
+            do { selected_row = (selected_row + 1) % row_count(); }
+            while (selected_tab == 2 && !option_row_selectable(selected_row) && ++n < 31);
         } else if (buttons & PSP_CTRL_LEFT) {
+            if (selected_tab == 2) ui_handle_adjust(selected_tab, selected_row, -1);
+        } else if (buttons & PSP_CTRL_RIGHT) {
+            if (selected_tab == 2) ui_handle_adjust(selected_tab, selected_row, 1);
+        } else if (buttons & PSP_CTRL_LTRIGGER) {
             selected_tab = selected_tab ? selected_tab - 1 : 4;
             selected_row = 0;
-        } else if (buttons & PSP_CTRL_RIGHT) {
+        } else if (buttons & PSP_CTRL_RTRIGGER) {
             selected_tab = (selected_tab + 1) % 5;
             selected_row = 0;
         } else if (buttons & PSP_CTRL_CROSS) {
