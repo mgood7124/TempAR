@@ -32,13 +32,13 @@ extern void ui_render_searcher(unsigned int selected);
 extern void ui_render_options(unsigned int selected);
 extern void ui_render_browser(unsigned int selected);
 extern void ui_render_credits(unsigned int selected);
-extern void ui_handle_action(unsigned int tab, unsigned int row);
+extern void ui_handle_action(unsigned int tab, unsigned int row);\nextern void ui_handle_adjust(unsigned int tab, unsigned int row, int direction);
 
 static unsigned int selected_tab;
 static unsigned int selected_row;
 static unsigned int previous_buttons;
 
-static unsigned int row_count(void)
+static int option_row_selectable(unsigned int row)\n{\n    static const unsigned char selectable[31] = {1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,1,1,1,0,1,1,1,0,1,1,0,1,1,0,1,1};\n    return row < 31 && selectable[row];\n}\n\nstatic unsigned int row_count(void)
 {
     switch (selected_tab) {
         case 0: return 7;
@@ -168,7 +168,7 @@ static void draw_preview(void)
     line_print(30);
     pspDebugScreenSetTextColor(colors.color06);
     pspDebugScreenSetXY(0, 32);
-    pspDebugScreenPrintf("  D-pad: navigate  L/R: tabs  Cross: select  Circle: exit");
+    pspDebugScreenPrintf("  D-pad: navigate  L/R: adjust options  L/R triggers: tabs  Cross: select  Circle: exit");
 }
 
 int main(void)
