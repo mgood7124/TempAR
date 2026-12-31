@@ -2,7 +2,8 @@ TARGET = tempar-ui-test
 OBJS = main.o menu_ui_renderer.o
 
 INCDIR = ../include
-CFLAGS = -O2 -G0 -Wall -I../include -D_TEMPAR_EBOOT_UI_TEST_ -D_FONT_acorn
+UI_TEST_INITIAL_TAB ?= 2
+CFLAGS = -DUI_TEST_INITIAL_TAB=$(UI_TEST_INITIAL_TAB) -O2 -G0 -Wall -I../include -D_TEMPAR_EBOOT_UI_TEST_ -D_FONT_acorn
 CXXFLAGS = $(CFLAGS) -fno-exceptions -fno-rtti
 ASFLAGS = $(CFLAGS)
 LDFLAGS =
