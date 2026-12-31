@@ -209,10 +209,25 @@ void ui_render_cheats(unsigned int selected)
         }
         line_clear(-1);
     }
-    line_print(29);
+    /* Match the PRX Cheater footer: metadata row, separator, then help. */
+    line_print(30);
     pspDebugScreenSetTextColor(colors.color01);
-    printf("  %s: %i   %s", lang.cheater.cheats, 7,
-           "Preview fixture - no cheat is applied");
+    printf("  TempAR UI Test  ");
+    pspDebugScreenSetTextColor(colors.color02);
+    printf("%s ", lang.cheater.bat);
+    pspDebugScreenSetTextColor(colors.color01);
+    printf("N/A  ");
+    pspDebugScreenSetTextColor(colors.color02);
+    printf("%s ", lang.cheater.temp);
+    pspDebugScreenSetTextColor(colors.color01);
+    printf("N/A  ");
+    pspDebugScreenSetTextColor(colors.color02);
+    printf("%s ", lang.cheater.cheats);
+    pspDebugScreenSetTextColor(colors.color01);
+    printf("%i", 7);
+    pspDebugScreenSetXY(0, 31);
+    pspDebugScreenSetTextColor(colors.color01);
+    printf("  %s", lang.cheater.help);
 }
 
 void ui_render_searcher(unsigned int selected)
