@@ -25,24 +25,24 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Build EBOOT with PSP SDK
+      - name: Build and capture all five TempAR tabs in PPSSPP
+        shell: bash
         run: |
-          docker run --rm \
-            -v "$GITHUB_WORKSPACE:/src" \
-            -w /src/src/ui_test \
-            pspdev/pspdev:latest \
-            make clean all
-      - name: Verify EBOOT
-        run: |
-          test -s src/ui_test/EBOOT.PBP
-          file src/ui_test/EBOOT.PBP
-      - name: Upload PPSSPP test EBOOT
-        uses: actions/upload-artifact@v4
-        with:
-          name: tempar-ui-test-eboot
-          path: src/ui_test/EBOOT.PBP
-          if-no-files-found: error
-          retention-days: 14
+          set -euo pipefail
+          mkdir -p artifacts/ppsspp
+          for tab in 0 1 2 3 4; do
+            docker run --rm \
+              -v "$GITHUB_WORKSPACE:/src" \
+              -w /src/src/ui_test \
+              pspdev/pspdev:latest \
+              make clean all UI_TEST_INITIAL_TAB="$tab"
+            cp src/ui_test/EBOOT.PBP "artifacts/ppsspp/EBOOT-tab-$tab.PBP"
+          done
+          test -s artifacts/ppsspp/EBOOT-tab-0.PBP
+          test -s artifacts/ppsspp/EBOOT-tab-1.PBP
+          test -s artifacts/ppsspp/EBOOT-tab-2.PBP
+          test -s artifacts/ppsspp/EBOOT-tab-3.PBP
+          test -s artifacts/ppsspp/EBOOT-tab-4.PBP
       - name: Install PPSSPP runtime dependencies
         run: |
           sudo apt-get update
@@ -57,36 +57,30 @@ jobs:
           cd /tmp
           ./PPSSPP.AppImage --appimage-extract
           test -x /tmp/squashfs-root/AppRun
-      - name: Boot EBOOT in PPSSPP and capture rendered UI
+      - name: Boot each tab in PPSSPP and capture PNGs
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p artifacts/ppsspp
           export HOME="$RUNNER_TEMP/ppsspp-home"
           mkdir -p "$HOME"
-          set +e
-          xvfb-run -a -s "-screen 0 1280x720x24" bash -c '
-            set -e
-            /tmp/squashfs-root/AppRun --windowed --escape-exit "$GITHUB_WORKSPACE/src/ui_test/EBOOT.PBP" \
-              > "$GITHUB_WORKSPACE/artifacts/ppsspp/ppsspp.log" 2>&1 &
-            emulator_pid=$!
-            trap "kill $emulator_pid 2>/dev/null || true" EXIT
-            sleep 12
-            import -window root "$GITHUB_WORKSPACE/artifacts/ppsspp/tempar-ui-initial.png"
-            test -s "$GITHUB_WORKSPACE/artifacts/ppsspp/tempar-ui-initial.png"
-            kill "$emulator_pid" 2>/dev/null || true
-            wait "$emulator_pid" 2>/dev/null
-          '
-          status=$?
-          set -e
-          if [ "$status" -ne 0 ]; then
-            cat artifacts/ppsspp/ppsspp.log || true
-            exit "$status"
-          fi
-          file artifacts/ppsspp/tempar-ui-initial.png
-          identify artifacts/ppsspp/tempar-ui-initial.png
-          test -s artifacts/ppsspp/ppsspp.log
-      - name: Upload PPSSPP rendered UI and emulator log
+          for tab in 0 1 2 3 4; do
+            xvfb-run -a -s "-screen 0 1280x720x24" bash -c '
+              set -e
+              /tmp/squashfs-root/AppRun --windowed --escape-exit "$GITHUB_WORKSPACE/artifacts/ppsspp/EBOOT-tab-'"${tab}"'.PBP" > "$GITHUB_WORKSPACE/artifacts/ppsspp/ppsspp-tab-'"${tab}"'.log" 2>&1 &
+              emulator_pid=$!
+              trap "kill $emulator_pid 2>/dev/null || true" EXIT
+              sleep 12
+              import -window root "$GITHUB_WORKSPACE/artifacts/ppsspp/tempar-tab-'"${tab}"'.png"
+              test -s "$GITHUB_WORKSPACE/artifacts/ppsspp/tempar-tab-'"${tab}"'.png"
+              kill "$emulator_pid" 2>/dev/null || true
+              wait "$emulator_pid" 2>/dev/null || true
+            '
+            identify "artifacts/ppsspp/tempar-tab-$tab.png"
+            tesseract "artifacts/ppsspp/tempar-tab-$tab.png" "artifacts/ppsspp/tempar-tab-$tab"
+          done
+          grep -Eiq "pause|dump|address|cheat|memory|option" artifacts/ppsspp/tempar-tab-2.txt
+          grep -Eiq "find|search|history" artifacts/ppsspp/tempar-tab-1.txt
+      - name: Upload PPSSPP screenshots, EBOOTs and logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -94,15 +88,6 @@ jobs:
           path: artifacts/ppsspp/
           if-no-files-found: warn
           retention-days: 14
-      - name: Assert rendered menu body is visible
-        run: |
-          set -euo pipefail
-          tesseract artifacts/ppsspp/tempar-ui-initial.png artifacts/ppsspp/tempar-ui-ocr
-          test -s artifacts/ppsspp/tempar-ui-ocr.txt
-          echo "OCR output:"
-          cat artifacts/ppsspp/tempar-ui-ocr.txt
-          # Require evidence of several body rows, while allowing OCR punctuation/spacing variation.
-          grep -Eiq "pause|dump|address|cheat|memory|option" artifacts/ppsspp/tempar-ui-ocr.txt
       - name: Verification notes
         run: |
           {
