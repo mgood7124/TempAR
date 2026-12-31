@@ -274,9 +274,7 @@ void ui_render_options(unsigned int selected)
         }
         line_clear(-1);
     }
-    line_print(32);
-    pspDebugScreenSetTextColor(colors.color01);
-    printf("  %s",lang.helper.select_cancel);
+    /* draw_preview() owns the shared footer separator and button hint. */
 }
 
 void ui_render_browser(unsigned int selected)
