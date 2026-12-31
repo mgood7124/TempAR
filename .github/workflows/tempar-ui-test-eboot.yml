@@ -46,7 +46,7 @@ jobs:
       - name: Install PPSSPP runtime dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y xvfb xauth imagemagick libgl1 libvulkan1
+          sudo apt-get install -y xvfb xauth imagemagick tesseract-ocr libgl1 libvulkan1
       - name: Download and extract official PPSSPP AppImage
         run: |
           set -euo pipefail
@@ -86,6 +86,14 @@ jobs:
           file artifacts/ppsspp/tempar-ui-initial.png
           identify artifacts/ppsspp/tempar-ui-initial.png
           test -s artifacts/ppsspp/ppsspp.log
+      - name: Assert rendered menu body is visible
+        run: |
+          set -euo pipefail
+          tesseract artifacts/ppsspp/tempar-ui-initial.png artifacts/ppsspp/tempar-ui-ocr
+          test -s artifacts/ppsspp/tempar-ui-ocr.txt
+          grep -Eiq "Pause Game|Pause Game\\?" artifacts/ppsspp/tempar-ui-ocr.txt
+          grep -Eiq "Dump RAM|Dump.*RAM" artifacts/ppsspp/tempar-ui-ocr.txt
+          grep -Eiq "Maximum cheats|Max.*cheats" artifacts/ppsspp/tempar-ui-ocr.txt
       - name: Upload PPSSPP rendered UI and emulator log
         uses: actions/upload-artifact@v4
         with:
