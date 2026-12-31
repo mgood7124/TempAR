@@ -241,41 +241,42 @@ void ui_render_options(unsigned int selected)
         int n=start+i;
         if(n>=option_count) break;
         pspDebugScreenSetXY(0,3+i);
-        row_prefix((int)selected,n);
+        pspDebugScreenSetTextColor((int)selected==n ? colors.color01 : colors.color02);
+        printf("  ");
         switch(n) {
-            case 0: printf("Pause Game? %s",option_values[n]?lang.misc._true:lang.misc._false); break;
-            case 1: printf("Add New Cheat #%i line(s) long",option_values[n]); break;
-            case 2: printf("Dump RAM? Slot #%i",option_values[n]); break;
-            case 3: printf("Dump Kernel/Boot Memory"); break;
-            case 4: printf("Real addressing? %s",option_values[n]?lang.misc._true:lang.misc._false); break;
-            case 5: printf("Cheat Hz? %i/1000 seconds",option_values[n]); break;
-            case 6: printf("Hijack PSPAR buttons? %s",option_values[n]?lang.misc._true:lang.misc._false); break;
-            case 7: printf("Collapse folders on cheat load? %s",option_values[n]?lang.misc._true:lang.misc._false); break;
-            case 8: printf("Create HB Game IDs for all PBPs? %s",option_values[n]?lang.misc._true:lang.misc._false); break;
-            case 9: printf("Load color file %i",option_values[n]); break;
-            case 10: printf("Max Text Viewer Lines? %i",option_values[n]); break;
-            case 11: printf("Swap X/O? %s",option_values[n]?lang.misc._true:lang.misc._false); break;
-            case 12: printf("USB (%s)",lang.misc.not_supported); break;
-            case 13: printf("Corrupt PSID (%s)",lang.misc.not_supported); break;
-            case 15: printf("Load Memory Patch"); break;
-            case 16: printf(lang.options.change_language,lang.info.name,lang.info.author); break;
-            case 17: printf("%s",lang.options.change_screenshot_key); break;
+            case 0: printf(lang.options.pause_game,lang.misc._false); break;
+            case 1: printf(lang.options.dump_ram,option_values[n]); break;
+            case 2: printf("%s",lang.options.dump_kmem); break;
+            case 3: printf(lang.options.real_addressing,lang.misc._true); break;
+            case 4: printf(lang.options.cheat_hz,option_values[n]); break;
+            case 5: printf(lang.options.hijack_pspar_buttons,lang.misc._false); break;
+            case 6: printf(lang.options.hb_all_pbps,lang.misc._true); break;
+            case 7: printf(lang.options.load_color_file,option_values[n]); break;
+            case 8: printf(lang.options.max_text_viewer_lines,option_values[n]); break;
+            case 9: printf(lang.options.swap_xo,lang.misc._false); break;
+            case 10: printf("%s %s",lang.options.usb,lang.misc.not_supported); break;
+            case 11: printf("%s %s",lang.options.corrupt_psid,lang.misc.not_supported); break;
+            case 12: printf("%s",lang.options.load_memory_patch); break;
+            case 13: printf(lang.options.change_language,lang.info.name,lang.info.author); break;
+            case 15: printf("%s",lang.options.change_menu_key); break;
+            case 16: printf("%s",lang.options.change_trigger_key); break;
+            case 17: printf("%s %s",lang.options.change_screenshot_key,lang.misc.not_supported); break;
             case 19: printf(lang.options.max_cheats,option_values[n]); break;
             case 20: printf(lang.options.max_blocks,option_values[n]); break;
-            case 21: printf(lang.options.enable_autooff,option_values[n]?lang.misc._true:lang.misc._false); break;
+            case 21: printf(lang.options.enable_autooff,lang.misc._false); break;
             case 23: printf("%s (disabled)",lang.options.save_cheats); break;
             case 24: printf("%s (file %i, preview only)",lang.options.load_cheats,option_values[n]); break;
             case 26: printf("%s",lang.options.reset_settings); break;
             case 27: printf("%s",lang.options.save_settings); break;
-            case 28: printf("%s",lang.options.system_tools); break;
-            case 29: printf("%s",lang.options.kill_tempar); break;
-            default: printf(" "); break;
+            case 29: printf("%s %s",lang.options.system_tools,lang.misc.not_supported); break;
+            case 30: printf("%s",lang.options.kill_tempar); break;
+            default: break; /* Original menu deliberately leaves spacer rows blank. */
         }
         line_clear(-1);
     }
-    line_print(29);
-    pspDebugScreenSetTextColor(colors.color06);
-    printf("  Settings are read-only in standalone EBOOT");
+    line_print(32);
+    pspDebugScreenSetTextColor(colors.color01);
+    printf("  %s",lang.helper.select_cancel);
 }
 
 void ui_render_browser(unsigned int selected)
