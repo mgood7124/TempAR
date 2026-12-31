@@ -14,6 +14,7 @@
 #include "language.h"
 #include "cheat.h"
 #include "menu.h"
+#include "font.h"
 
 PSP_MODULE_INFO("TempAR UI Test", 0, 1, 0);
 PSP_MAIN_THREAD_ATTR(THREAD_ATTR_USER);
