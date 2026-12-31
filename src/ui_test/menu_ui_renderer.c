@@ -10,7 +10,7 @@
 
 /* Keep every formatted and line-oriented write on the debug-screen cursor. */
 #define printf(...) pspDebugScreenPrintf(__VA_ARGS__)
-#define puts(text) pspDebugScreenPrintf("%s", (text))
+#define puts(text) pspDebugScreenPrintf("%s\n", (text))
 
 #include "config.h"
 #include "language.h"
