@@ -14,6 +14,7 @@
 
 #include "config.h"
 #include "language.h"
+#include "cheat.h" /* menu.h exposes Cheat pointers in its declarations */
 #include "menu.h"
 
 extern Config cfg;
