@@ -81,16 +81,18 @@ typedef struct UiCheatFixtureRow {
     unsigned char kind;    /* 0=cheat, 1=folder, 2=comment */
     unsigned char enabled;
     unsigned char constant;
+    unsigned char folder_size;
+    unsigned char folder_type; /* 1=single-select, 2=multi-select */
 } UiCheatFixtureRow;
 
 static UiCheatFixtureRow fixture_cheats[] = {
-    {"Example cheat folder", 1, 0, 0},
-    {"Infinite Health", 0, 1, 0},
-    {"Infinite Ammo", 0, 0, 0},
-    {"Max Money", 0, 1, 1},
-    {"Comment: gameplay options", 2, 0, 0},
-    {"Unlock All Levels", 0, 0, 0},
-    {"Example one-shot code", 0, 1, 0}
+    {"Example cheat folder", 1, 0, 0, 3, 1},
+    {"Infinite Health", 0, 1, 0, 0, 0},
+    {"Infinite Ammo", 0, 0, 0, 0, 0},
+    {"Max Money", 0, 1, 1, 0, 0},
+    {"Comment: gameplay options", 2, 0, 0, 0, 0},
+    {"Unlock All Levels", 0, 0, 0, 0, 0},
+    {"Example one-shot code", 0, 1, 0, 0, 0}
 };
 static const int option_count = 31;
 static unsigned int searcher_runs;
@@ -194,8 +196,16 @@ void ui_render_cheats(unsigned int selected)
         row_prefix((int)selected, i);
         if (c) {
             if (c->kind == 1 || c->kind == 2) {
-                pspDebugScreenSetTextColor(colors.color10);
+                /* Match layout_cheats(): comments use color10; folder type
+                 * determines the distinct single/multi-select color. */
+                if (c->kind == 2) {
+                    pspDebugScreenSetTextColor(colors.color10);
+                } else {
+                    pspDebugScreenSetTextColor(c->folder_type == 2
+                        ? colors.color08 : colors.color09);
+                }
                 printf("%s", c->name);
+                if (c->folder_size) printf(" (%u)", c->folder_size);
             } else if (c->constant) {
                 pspDebugScreenSetTextColor(colors.color06);
                 printf("[%s] %s", lang.misc.y, c->name);
