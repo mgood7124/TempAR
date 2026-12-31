@@ -90,7 +90,7 @@ static unsigned int searcher_runs;
 static unsigned int searcher_last_action;
 static unsigned int searcher_mode;
 static const char *const searcher_action_names[7] = {"Find exact value", "Find unknown value", "Find unknown 16-bit value", "Find unknown 32-bit value", "Find text", "Search settings", "Reset search"};
-static int option_values[31] = {0,0,0,1,15,0,0,0,5000,0,0,0,0,0,0,0,0,0,0,1024,2048,0,0,0,0,0,0,0,0,0,0};
+static int option_values[31] = {0,0,0,1,15,0,0,0,5000,0,0,0,0,0,0,0,0,0,0,1024,2048,0,0,0,-1,0,0,0,0,0,0};
 static const unsigned char option_selectable[31] = {1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,1,1,1,0,1,1,1,0,1,1,0,1,1,0,1,1};
 static unsigned int preview_dump_count;
 void ui_handle_adjust(unsigned int tab, unsigned int row, int direction)
@@ -248,17 +248,17 @@ void ui_render_options(unsigned int selected)
         printf("  ");
         switch(n) {
             case 0: printf(lang.options.pause_game,lang.misc._false); break;
-            case 1: printf(lang.options.dump_ram,option_values[n]); break;
+            case 1: printf("Dump RAM: %i",option_values[n]); break;
             case 2: printf("%s",lang.options.dump_kmem); break;
             case 3: printf(lang.options.real_addressing,lang.misc._true); break;
             case 4: printf(lang.options.cheat_hz,option_values[n]); break;
             case 5: printf(lang.options.hijack_pspar_buttons,lang.misc._false); break;
-            case 6: printf(lang.options.hb_all_pbps,lang.misc._true); break;
+            case 6: printf(lang.options.hb_all_pbps,lang.misc._false); break;
             case 7: printf(lang.options.load_color_file,option_values[n]); break;
             case 8: printf(lang.options.max_text_viewer_lines,option_values[n]); break;
             case 9: printf(lang.options.swap_xo,lang.misc._false); break;
             case 10: printf("%s %s",lang.options.usb,lang.misc.not_supported); break;
-            case 11: printf("%s %s",lang.options.corrupt_psid,lang.misc.not_supported); break;
+            case 11: printf("%s %s", "Corrupt PSID",lang.misc.not_supported); break;
             case 12: printf("%s",lang.options.load_memory_patch); break;
             case 13: printf(lang.options.change_language,lang.info.name,lang.info.author); break;
             case 15: printf("%s",lang.options.change_menu_key); break;
@@ -267,8 +267,8 @@ void ui_render_options(unsigned int selected)
             case 19: printf(lang.options.max_cheats,option_values[n]); break;
             case 20: printf(lang.options.max_blocks,option_values[n]); break;
             case 21: printf(lang.options.enable_autooff,lang.misc._false); break;
-            case 23: printf("%s (disabled)",lang.options.save_cheats); break;
-            case 24: printf("%s (file %i, preview only)",lang.options.load_cheats,option_values[n]); break;
+            case 23: printf("%s (SLES-02444.db)",lang.options.save_cheats); break;
+            case 24: printf("%s (cheat (.db/.bin), index %i)",lang.options.load_cheats,option_values[n]+1); break;
             case 26: printf("%s",lang.options.reset_settings); break;
             case 27: printf("%s",lang.options.save_settings); break;
             case 29: printf("%s %s",lang.options.system_tools,lang.misc.not_supported); break;
