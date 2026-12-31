@@ -8,10 +8,10 @@
 #include <pspdebug.h>
 #include <stdio.h>
 
-static void screen_screen_puts(const char *text)
-{
-    pspDebugScreenPrintf("%s\n", text);
-}
+/* Keep every formatted and line-oriented write on the debug-screen cursor. */
+#define printf(...) pspDebugScreenPrintf(__VA_ARGS__)
+#define puts(text) pspDebugScreenPrintf("%s\\n", (text))
+
 #include "config.h"
 #include "language.h"
 #include "cheat.h"
