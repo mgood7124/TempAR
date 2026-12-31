@@ -36,7 +36,10 @@ extern void ui_render_credits(unsigned int selected);
 extern void ui_handle_action(unsigned int tab, unsigned int row);
 extern void ui_handle_adjust(unsigned int tab, unsigned int row, int direction);
 
-static unsigned int selected_tab = 2;
+#ifndef UI_TEST_INITIAL_TAB
+#define UI_TEST_INITIAL_TAB 2
+#endif
+static unsigned int selected_tab = UI_TEST_INITIAL_TAB;
 static unsigned int selected_row;
 static unsigned int previous_buttons;
 
