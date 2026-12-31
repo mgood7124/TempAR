@@ -77,13 +77,15 @@ void layout_heading(void)
 
 #define ROWS 29
 static Cheat fixture_cheats[] = {
-    {"Example cheat folder", 0, 0, 0, FOLDER_EXPANDED | FOLDER_MULTI_SELECT},
-    {"Infinite Health", 0, 0, 2, CHEAT_SELECTED},
-    {"Infinite Ammo", 0, 2, 2, 0},
-    {"Max Money", 0, 4, 2, CHEAT_CONSTANT},
-    {"Comment: gameplay options", 0, 0, 0, FOLDER_COMMENT},
-    {"Unlock All Levels", 0, 6, 2, 0},
-    {"Example one-shot code", 0, 8, 1, CHEAT_SELECTED}
+    {.name = "Example cheat folder", .block = 0, .length = 0,
+     .flags = FOLDER_EXPANDED | FOLDER_MULTI_SELECT},
+    {.name = "Infinite Health", .block = 0, .length = 2, .flags = CHEAT_SELECTED},
+    {.name = "Infinite Ammo", .block = 2, .length = 2, .flags = 0},
+    {.name = "Max Money", .block = 4, .length = 2, .flags = CHEAT_CONSTANT},
+    {.name = "Comment: gameplay options", .block = 0, .length = 0,
+     .flags = FOLDER_COMMENT},
+    {.name = "Unlock All Levels", .block = 6, .length = 2, .flags = 0},
+    {.name = "Example one-shot code", .block = 8, .length = 1, .flags = CHEAT_SELECTED}
 };
 static const int option_count = 31;
 static unsigned int searcher_runs;
@@ -198,6 +200,7 @@ void ui_render_cheats(unsigned int selected)
             printf("%s", c->name);
         }
         line_clear(-1);
+        puts("");
     }
     line_print(29);
     pspDebugScreenSetTextColor(colors.color01);
