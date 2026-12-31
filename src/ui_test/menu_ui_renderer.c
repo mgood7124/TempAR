@@ -90,7 +90,7 @@ static unsigned int searcher_runs;
 static unsigned int searcher_last_action;
 static unsigned int searcher_mode;
 static const char *const searcher_action_names[7] = {"Find exact value", "Find unknown value", "Find unknown 16-bit value", "Find unknown 32-bit value", "Find text", "Search settings", "Reset search"};
-static int option_values[31] = {0,0,0,1,15,0,0,0,5000,0,0,0,0,0,0,0,0,0,0,1024,2048,0,0,0,-1,0,0,0,0,0,0};
+static int option_values[31] = {0,0,0,1,15,0,0,0,5000,0,0,0,0,0,0,0,0,0,0,1024,2048,0,0,0,0,0,0,0,0,0,0};
 static const unsigned char option_selectable[31] = {1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,1,1,1,0,1,1,1,0,1,1,0,1,1,0,1,1};
 static unsigned int preview_dump_count;
 void ui_handle_adjust(unsigned int tab, unsigned int row, int direction)
@@ -239,8 +239,13 @@ void ui_render_searcher(unsigned int selected)
 
 void ui_render_options(unsigned int selected)
 {
-    int i, start=(selected>14 ? (int)selected-14 : 0);
-    for(i=0;i<ROWS;i++) {
+    int i, start, end;
+    /* Match get_print_start_end() in menu.c, including bottom-of-list clamp. */
+    start = (int)selected - (ROWS / 2);
+    end = start + ROWS;
+    if (end > option_count) { end = option_count; start = end - ROWS; }
+    if (start < 0) { start = 0; end = (ROWS > option_count ? option_count : ROWS); }
+    for(i=0;i<ROWS && start+i<end;i++) {
         int n=start+i;
         if(n>=option_count) break;
         pspDebugScreenSetXY(0,3+i);
