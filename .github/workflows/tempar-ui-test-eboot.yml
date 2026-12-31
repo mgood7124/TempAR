@@ -76,10 +76,18 @@ jobs:
               wait "$emulator_pid" 2>/dev/null || true
             '
             identify "artifacts/ppsspp/tempar-tab-$tab.png"
+            # Reject uniform/empty captures (the previous Cheater regression was
+            # a valid 267-byte PNG containing only the background colour).
+            colors=$(identify -format '%k' "artifacts/ppsspp/tempar-tab-$tab.png")
+            test "$colors" -gt 8
+            test "$(stat -c%s "artifacts/ppsspp/tempar-tab-$tab.png")" -gt 1000
             tesseract "artifacts/ppsspp/tempar-tab-$tab.png" "artifacts/ppsspp/tempar-tab-$tab"
           done
-          grep -Eiq "pause|dump|address|cheat|memory|option" artifacts/ppsspp/tempar-tab-2.txt
+          grep -Eiq "infinite|example cheat|cheats" artifacts/ppsspp/tempar-tab-0.txt
           grep -Eiq "find|search|history" artifacts/ppsspp/tempar-tab-1.txt
+          grep -Eiq "pause|dump|address|cheat|memory|option" artifacts/ppsspp/tempar-tab-2.txt
+          grep -Eiq "synthetic|decoder|opcode" artifacts/ppsspp/tempar-tab-3.txt
+          grep -Eiq "ui test|verification|tempar" artifacts/ppsspp/tempar-tab-4.txt
       - name: Upload PPSSPP screenshots, EBOOTs and logs
         if: always()
         uses: actions/upload-artifact@v4
