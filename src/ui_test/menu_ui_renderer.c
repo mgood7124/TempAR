@@ -210,7 +210,7 @@ void ui_render_cheats(unsigned int selected)
         line_clear(-1);
     }
     /* Match the PRX Cheater footer: metadata row, separator, then help. */
-    line_print(30);
+    pspDebugScreenSetXY(0, 29);
     pspDebugScreenSetTextColor(colors.color01);
     printf("  TempAR UI Test  ");
     pspDebugScreenSetTextColor(colors.color02);
@@ -225,6 +225,7 @@ void ui_render_cheats(unsigned int selected)
     printf("%s ", lang.cheater.cheats);
     pspDebugScreenSetTextColor(colors.color01);
     printf("%i", 7);
+    line_print(30);
     pspDebugScreenSetXY(0, 31);
     pspDebugScreenSetTextColor(colors.color01);
     printf("  %s", lang.cheater.help);
