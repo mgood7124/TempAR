@@ -168,7 +168,7 @@ void ui_handle_action(unsigned int tab, unsigned int row)
 static void row_prefix(int selected, int row)
 {
     pspDebugScreenSetTextColor(selected == row ? colors.color01 : colors.color02);
-    pspDebugScreenPrintf(selected == row ? " > " : "   ");
+    printf(selected == row ? " > " : "   ");
 }
 
 void ui_render_cheats(unsigned int selected)
@@ -184,21 +184,21 @@ void ui_render_cheats(unsigned int selected)
                 pspDebugScreenSetTextColor(colors.color10);
             } else if (c->flags & CHEAT_CONSTANT) {
                 pspDebugScreenSetTextColor(colors.color06);
-                pspDebugScreenPrintf("[%s] ", lang.misc.y);
+                printf("[%s] ", lang.misc.y);
             } else if (c->flags & CHEAT_SELECTED) {
                 pspDebugScreenSetTextColor(colors.color07);
-                pspDebugScreenPrintf("[%s] ", lang.misc.y);
+                printf("[%s] ", lang.misc.y);
             } else {
                 pspDebugScreenSetTextColor(colors.color05);
-                pspDebugScreenPrintf("[%s] ", lang.misc.n);
+                printf("[%s] ", lang.misc.n);
             }
-            pspDebugScreenPrintf("%s", c->name);
+            printf("%s", c->name);
         }
         line_clear(-1);
     }
     line_print(29);
     pspDebugScreenSetTextColor(colors.color01);
-    pspDebugScreenPrintf("  %s: %i   %s", lang.cheater.cheats, 7,
+    printf("  %s: %i   %s", lang.cheater.cheats, 7,
                          "Preview fixture - no cheat is applied");
 }
 
@@ -216,22 +216,22 @@ void ui_render_searcher(unsigned int selected)
     pspDebugScreenSetXY(0,3);
     for(i=0;i<7;i++) {
         row_prefix((int)selected,i);
-        pspDebugScreenPrintf("%s",items[i]);
+        printf("%s",items[i]);
         line_clear(-1);
     }
     line_print(12);
     pspDebugScreenSetTextColor(colors.color01);
-    pspDebugScreenPrintf("  %s",lang.searcher.search_history);
+    printf("  %s",lang.searcher.search_history);
     line_print(14);
     pspDebugScreenSetTextColor(colors.color02);
-    if(searcher_runs) pspDebugScreenPrintf("  Preview searches: %u  Last: %s",searcher_runs,searcher_action_names[searcher_last_action-1]);
-    else pspDebugScreenPrintf("  %s",lang.searcher.no_search_history);
+    if(searcher_runs) printf("  Preview searches: %u  Last: %s",searcher_runs,searcher_action_names[searcher_last_action-1]);
+    else printf("  %s",lang.searcher.no_search_history);
     line_print(16);
     pspDebugScreenSetTextColor(colors.color02);
-    pspDebugScreenPrintf("  Search mode: %s",searcher_mode==0?"Exact value":(searcher_mode==1?"Unknown value":"Text"));
+    printf("  Search mode: %s",searcher_mode==0?"Exact value":(searcher_mode==1?"Unknown value":"Text"));
     line_print(29);
     pspDebugScreenSetTextColor(colors.color06);
-    pspDebugScreenPrintf("  Preview only - no game memory is scanned");
+    printf("  Preview only - no game memory is scanned");
 }
 
 void ui_render_options(unsigned int selected)
@@ -243,39 +243,39 @@ void ui_render_options(unsigned int selected)
         pspDebugScreenSetXY(0,3+i);
         row_prefix((int)selected,n);
         switch(n) {
-            case 0: pspDebugScreenPrintf("Pause Game? %s",option_values[n]?lang.misc._true:lang.misc._false); break;
-            case 1: pspDebugScreenPrintf("Add New Cheat #%i line(s) long",option_values[n]); break;
-            case 2: pspDebugScreenPrintf("Dump RAM? Slot #%i",option_values[n]); break;
-            case 3: pspDebugScreenPrintf("Dump Kernel/Boot Memory"); break;
-            case 4: pspDebugScreenPrintf("Real addressing? %s",option_values[n]?lang.misc._true:lang.misc._false); break;
-            case 5: pspDebugScreenPrintf("Cheat Hz? %i/1000 seconds",option_values[n]); break;
-            case 6: pspDebugScreenPrintf("Hijack PSPAR buttons? %s",option_values[n]?lang.misc._true:lang.misc._false); break;
-            case 7: pspDebugScreenPrintf("Collapse folders on cheat load? %s",option_values[n]?lang.misc._true:lang.misc._false); break;
-            case 8: pspDebugScreenPrintf("Create HB Game IDs for all PBPs? %s",option_values[n]?lang.misc._true:lang.misc._false); break;
-            case 9: pspDebugScreenPrintf("Load color file %i",option_values[n]); break;
-            case 10: pspDebugScreenPrintf("Max Text Viewer Lines? %i",option_values[n]); break;
-            case 11: pspDebugScreenPrintf("Swap X/O? %s",option_values[n]?lang.misc._true:lang.misc._false); break;
-            case 12: pspDebugScreenPrintf("USB (%s)",lang.misc.not_supported); break;
-            case 13: pspDebugScreenPrintf("Corrupt PSID (%s)",lang.misc.not_supported); break;
-            case 15: pspDebugScreenPrintf("Load Memory Patch"); break;
-            case 16: pspDebugScreenPrintf(lang.options.change_language,lang.info.name,lang.info.author); break;
-            case 17: pspDebugScreenPrintf("%s",lang.options.change_screenshot_key); break;
-            case 19: pspDebugScreenPrintf(lang.options.max_cheats,option_values[n]); break;
-            case 20: pspDebugScreenPrintf(lang.options.max_blocks,option_values[n]); break;
-            case 21: pspDebugScreenPrintf(lang.options.enable_autooff,option_values[n]?lang.misc._true:lang.misc._false); break;
-            case 23: pspDebugScreenPrintf("%s (disabled)",lang.options.save_cheats); break;
-            case 24: pspDebugScreenPrintf("%s (file %i, preview only)",lang.options.load_cheats,option_values[n]); break;
-            case 26: pspDebugScreenPrintf("%s",lang.options.reset_settings); break;
-            case 27: pspDebugScreenPrintf("%s",lang.options.save_settings); break;
-            case 28: pspDebugScreenPrintf("%s",lang.options.system_tools); break;
-            case 29: pspDebugScreenPrintf("%s",lang.options.kill_tempar); break;
-            default: pspDebugScreenPrintf(" "); break;
+            case 0: printf("Pause Game? %s",option_values[n]?lang.misc._true:lang.misc._false); break;
+            case 1: printf("Add New Cheat #%i line(s) long",option_values[n]); break;
+            case 2: printf("Dump RAM? Slot #%i",option_values[n]); break;
+            case 3: printf("Dump Kernel/Boot Memory"); break;
+            case 4: printf("Real addressing? %s",option_values[n]?lang.misc._true:lang.misc._false); break;
+            case 5: printf("Cheat Hz? %i/1000 seconds",option_values[n]); break;
+            case 6: printf("Hijack PSPAR buttons? %s",option_values[n]?lang.misc._true:lang.misc._false); break;
+            case 7: printf("Collapse folders on cheat load? %s",option_values[n]?lang.misc._true:lang.misc._false); break;
+            case 8: printf("Create HB Game IDs for all PBPs? %s",option_values[n]?lang.misc._true:lang.misc._false); break;
+            case 9: printf("Load color file %i",option_values[n]); break;
+            case 10: printf("Max Text Viewer Lines? %i",option_values[n]); break;
+            case 11: printf("Swap X/O? %s",option_values[n]?lang.misc._true:lang.misc._false); break;
+            case 12: printf("USB (%s)",lang.misc.not_supported); break;
+            case 13: printf("Corrupt PSID (%s)",lang.misc.not_supported); break;
+            case 15: printf("Load Memory Patch"); break;
+            case 16: printf(lang.options.change_language,lang.info.name,lang.info.author); break;
+            case 17: printf("%s",lang.options.change_screenshot_key); break;
+            case 19: printf(lang.options.max_cheats,option_values[n]); break;
+            case 20: printf(lang.options.max_blocks,option_values[n]); break;
+            case 21: printf(lang.options.enable_autooff,option_values[n]?lang.misc._true:lang.misc._false); break;
+            case 23: printf("%s (disabled)",lang.options.save_cheats); break;
+            case 24: printf("%s (file %i, preview only)",lang.options.load_cheats,option_values[n]); break;
+            case 26: printf("%s",lang.options.reset_settings); break;
+            case 27: printf("%s",lang.options.save_settings); break;
+            case 28: printf("%s",lang.options.system_tools); break;
+            case 29: printf("%s",lang.options.kill_tempar); break;
+            default: printf(" "); break;
         }
         line_clear(-1);
     }
     line_print(29);
     pspDebugScreenSetTextColor(colors.color06);
-    pspDebugScreenPrintf("  Settings are read-only in standalone EBOOT");
+    printf("  Settings are read-only in standalone EBOOT");
 }
 
 void ui_render_browser(unsigned int selected)
@@ -286,27 +286,27 @@ void ui_render_browser(unsigned int selected)
 
     if (menu.bd.view) {
         /* Browser view: deterministic bytes, never dereference PSP memory. */
-        pspDebugScreenPrintf("  %-10s %-48s %s", lang.misc.address, "Hexadecimal bytes", lang.misc.ascii);
+        printf("  %-10s %-48s %s", lang.misc.address, "Hexadecimal bytes", lang.misc.ascii);
         line_clear(-1);
         for (i = 0; i < 26; ++i) {
             unsigned int addr = 0x08800000u + (unsigned int)i * 16u;
             pspDebugScreenSetTextColor(i == (int)selected ? colors.color01 : colors.color02);
-            pspDebugScreenPrintf("  %08X   ", addr);
+            printf("  %08X   ", addr);
             for (j = 0; j < 16; ++j) {
                 unsigned int byte = ((unsigned int)i * 17u + (unsigned int)j * 29u + 0x41u) & 0xffu;
-                pspDebugScreenPrintf("%02X ", byte);
+                printf("%02X ", byte);
             }
-            pspDebugScreenPrintf(" |");
+            printf(" |");
             for (j = 0; j < 16; ++j) {
                 unsigned int byte = ((unsigned int)i * 17u + (unsigned int)j * 29u + 0x41u) & 0xffu;
-                pspDebugScreenPrintf("%c", (byte >= 0x20 && byte <= 0x7e) ? (char)byte : '.');
+                printf("%c", (byte >= 0x20 && byte <= 0x7e) ? (char)byte : '.');
             }
-            pspDebugScreenPrintf("|");
+            printf("|");
             line_clear(-1);
         }
         line_print(29);
         pspDebugScreenSetTextColor(colors.color06);
-        pspDebugScreenPrintf("  Synthetic memory browser - Cross switches to decoder");
+        printf("  Synthetic memory browser - Cross switches to decoder");
     } else {
         /* Decoder view: synthetic MIPS words and readable mnemonic fixtures. */
         static const char *const mnemonics[8] = {
@@ -315,7 +315,7 @@ void ui_render_browser(unsigned int selected)
             "beq   v0, zero, +0x10", "nop",
             "lui   v1, 0x0880", "jr    ra"
         };
-        pspDebugScreenPrintf("  %-11s %-11s %-9s %s", lang.misc.address,
+        printf("  %-11s %-11s %-9s %s", lang.misc.address,
                              lang.misc.hex, lang.misc.opcode, lang.misc.args);
         line_clear(-1);
         for (i = 0; i < 26; ++i) {
@@ -323,12 +323,12 @@ void ui_render_browser(unsigned int selected)
             unsigned int op = (unsigned int[]){0x00431021u,0x8fa20010u,0xafa20014u,
                 0x24040001u,0x10400003u,0x00000000u,0x3c030880u,0x03e00008u}[i % 8];
             pspDebugScreenSetTextColor(i == (int)selected ? colors.color01 : colors.color02);
-            pspDebugScreenPrintf("  0x%08X  0x%08X  %s", addr, op, mnemonics[i % 8]);
+            printf("  0x%08X  0x%08X  %s", addr, op, mnemonics[i % 8]);
             line_clear(-1);
         }
         line_print(29);
         pspDebugScreenSetTextColor(colors.color06);
-        pspDebugScreenPrintf("  Synthetic MIPS decoder - Cross switches to browser");
+        printf("  Synthetic MIPS decoder - Cross switches to browser");
     }
 }
 
@@ -337,11 +337,11 @@ void ui_render_credits(unsigned int selected)
     (void)selected;
     pspDebugScreenSetXY(0,8);
     pspDebugScreenSetTextColor(colors.color02);
-    pspDebugScreenPrintf("             TempAR - PSP cheat utility\n\n");
-    pspDebugScreenPrintf("       PPSSPP standalone UI verification build\n\n\n");
-    pspDebugScreenPrintf("       Real TempAR heading and line rendering\n\n");
-    pspDebugScreenPrintf("       Fixture data only; no kernel plugin APIs\n\n\n");
+    printf("             TempAR - PSP cheat utility\n\n");
+    printf("       PPSSPP standalone UI verification build\n\n\n");
+    printf("       Real TempAR heading and line rendering\n\n");
+    printf("       Fixture data only; no kernel plugin APIs\n\n\n");
     pspDebugScreenSetTextColor(colors.color06);
-    pspDebugScreenPrintf("       Project: github.com/mgood7124/TempAR");
+    printf("       Project: github.com/mgood7124/TempAR");
     line_print(29);
 }
