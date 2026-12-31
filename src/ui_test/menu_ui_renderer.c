@@ -29,7 +29,7 @@ void line_clear(int line)
 {
     if (line < 0) {
         int i = 68 - pspDebugScreenGetX();
-        while (i-- > 0) puts(" ");
+        while (i-- > 0) printf(" ");
     } else {
         pspDebugScreenSetXY(0, line);
         pspDebugScreenPrintf("%-68s", "");
