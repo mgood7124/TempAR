@@ -87,7 +87,7 @@ static unsigned int searcher_runs;
 static unsigned int searcher_last_action;
 static unsigned int searcher_mode;
 static const char *const searcher_action_names[7] = {"Find exact value", "Find unknown value", "Find unknown 16-bit value", "Find unknown 32-bit value", "Find text", "Search settings", "Reset search"};
-static int option_values[31] = {0,0,0,1,10,0,0,0,30,0,0,0,0,0,0,0,0,0,0,500,1000,0,0,0,0,0,0,0,0,0,0};
+static int option_values[31] = {0,0,0,1,15,0,0,0,5000,0,0,0,0,0,0,0,0,0,0,1024,2048,0,0,0,0,0,0,0,0,0,0};
 static const unsigned char option_selectable[31] = {1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,1,1,1,0,1,1,1,0,1,1,0,1,1,0,1,1};
 static unsigned int preview_dump_count;
 void ui_handle_adjust(unsigned int tab, unsigned int row, int direction)
