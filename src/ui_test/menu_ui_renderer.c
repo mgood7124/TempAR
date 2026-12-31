@@ -14,7 +14,6 @@
 
 #include "config.h"
 #include "language.h"
-#include "cheat.h"
 #include "menu.h"
 
 extern Config cfg;
@@ -76,16 +75,21 @@ void layout_heading(void)
 }
 
 #define ROWS 29
-static Cheat fixture_cheats[] = {
-    {.name = "Example cheat folder", .block = 0, .length = 0,
-     .flags = FOLDER_EXPANDED | FOLDER_MULTI_SELECT},
-    {.name = "Infinite Health", .block = 0, .length = 2, .flags = CHEAT_SELECTED},
-    {.name = "Infinite Ammo", .block = 2, .length = 2, .flags = 0},
-    {.name = "Max Money", .block = 4, .length = 2, .flags = CHEAT_CONSTANT},
-    {.name = "Comment: gameplay options", .block = 0, .length = 0,
-     .flags = FOLDER_COMMENT},
-    {.name = "Unlock All Levels", .block = 6, .length = 2, .flags = 0},
-    {.name = "Example one-shot code", .block = 8, .length = 1, .flags = CHEAT_SELECTED}
+typedef struct UiCheatFixtureRow {
+    const char *name;
+    unsigned char kind;    /* 0=cheat, 1=folder, 2=comment */
+    unsigned char enabled;
+    unsigned char constant;
+} UiCheatFixtureRow;
+
+static UiCheatFixtureRow fixture_cheats[] = {
+    {"Example cheat folder", 1, 0, 0},
+    {"Infinite Health", 0, 1, 0},
+    {"Infinite Ammo", 0, 0, 0},
+    {"Max Money", 0, 1, 1},
+    {"Comment: gameplay options", 2, 0, 0},
+    {"Unlock All Levels", 0, 0, 0},
+    {"Example one-shot code", 0, 1, 0}
 };
 static const int option_count = 31;
 static unsigned int searcher_runs;
@@ -137,11 +141,11 @@ void ui_handle_action(unsigned int tab, unsigned int row)
 {
     unsigned int i;
     if (tab == 0 && row > 0 && row < 7) {
-        if (fixture_cheats[row].length && !(fixture_cheats[row].flags & CHEAT_CONSTANT))
-            fixture_cheats[row].flags ^= CHEAT_SELECTED;
+        if (fixture_cheats[row].kind == 0 && !fixture_cheats[row].constant)
+            fixture_cheats[row].enabled ^= 1;
         cfg.cheat_status = 0;
         for (i = 1; i < 7; ++i)
-            if (fixture_cheats[i].flags & CHEAT_SELECTED) cfg.cheat_status = 1;
+            if (fixture_cheats[i].enabled) cfg.cheat_status = 1;
     } else if (tab == 1 && row < 7) {
         searcher_last_action = row + 1;
         if (row == 0) { searcher_mode = 0; searcher_runs++; }
@@ -179,33 +183,35 @@ static void row_prefix(int selected, int row)
 void ui_render_cheats(unsigned int selected)
 {
     int i;
-    pspDebugScreenSetXY(0, 3);
     for (i = 0; i < 25; ++i) {
-        const Cheat *c = (i < (int)(sizeof(fixture_cheats)/sizeof(fixture_cheats[0])))
-                         ? &fixture_cheats[i] : NULL;
+        const UiCheatFixtureRow *c =
+            (i < (int)(sizeof(fixture_cheats) / sizeof(fixture_cheats[0])))
+            ? &fixture_cheats[i] : NULL;
+
+        /* Address each debug-screen row directly; do not depend on cursor wrap. */
+        pspDebugScreenSetXY(0, 3 + i);
         row_prefix((int)selected, i);
         if (c) {
-            if (c->length == 0) {
+            if (c->kind == 1 || c->kind == 2) {
                 pspDebugScreenSetTextColor(colors.color10);
-            } else if (c->flags & CHEAT_CONSTANT) {
+                printf("%s", c->name);
+            } else if (c->constant) {
                 pspDebugScreenSetTextColor(colors.color06);
-                printf("[%s] ", lang.misc.y);
-            } else if (c->flags & CHEAT_SELECTED) {
+                printf("[%s] %s", lang.misc.y, c->name);
+            } else if (c->enabled) {
                 pspDebugScreenSetTextColor(colors.color07);
-                printf("[%s] ", lang.misc.y);
+                printf("[%s] %s", lang.misc.y, c->name);
             } else {
                 pspDebugScreenSetTextColor(colors.color05);
-                printf("[%s] ", lang.misc.n);
+                printf("[%s] %s", lang.misc.n, c->name);
             }
-            printf("%s", c->name);
         }
         line_clear(-1);
-        puts("");
     }
     line_print(29);
     pspDebugScreenSetTextColor(colors.color01);
     printf("  %s: %i   %s", lang.cheater.cheats, 7,
-                         "Preview fixture - no cheat is applied");
+           "Preview fixture - no cheat is applied");
 }
 
 void ui_render_searcher(unsigned int selected)
