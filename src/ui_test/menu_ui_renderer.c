@@ -7,6 +7,11 @@
  */
 #include <pspdebug.h>
 #include <stdio.h>
+
+static void screen_screen_puts(const char *text)
+{
+    pspDebugScreenPrintf("%s\n", text);
+}
 #include "config.h"
 #include "language.h"
 #include "cheat.h"
@@ -27,7 +32,7 @@ void line_clear(int line)
         while (i-- > 0) puts(" ");
     } else {
         pspDebugScreenSetXY(0, line);
-        printf("%-68s", "");
+        pspDebugScreenPrintf("%-68s", "");
         pspDebugScreenSetXY(0, line);
     }
 }
