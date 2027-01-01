@@ -29,6 +29,7 @@ static const char *const tab_names[] = {
 };
 
 extern void ui_render_cheats(unsigned int selected);
+extern unsigned int ui_cheat_row_count(void);
 extern void ui_render_searcher(unsigned int selected);
 extern void ui_render_options(unsigned int selected);
 extern void ui_render_browser(unsigned int selected);
@@ -52,7 +53,7 @@ static int option_row_selectable(unsigned int row)
 static unsigned int row_count(void)
 {
     switch (selected_tab) {
-        case 0: return 7;
+        case 0: return ui_cheat_row_count();
         case 1: return 7;
         case 2: return 31;
         case 3: return 26;
