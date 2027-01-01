@@ -1,7 +1,8 @@
 #ifdef _SCREENSHOT_
 
 #include <stdio.h>
-#include <pspkernel.h>
+#include <psploadcore.h>
+#include <pspiofilemgr.h>
 #include <pspdisplay.h>
 #include <pspdisplay_kernel.h>
 #include "common.h"

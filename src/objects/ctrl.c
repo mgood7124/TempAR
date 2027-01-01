@@ -20,6 +20,9 @@
 #include <pspctrl.h>
 #include "common.h"
 
+/* Not declared by the public PSPSDK power headers used in CI. */
+extern int scePowerGetResumeCount(void);
+
 // menu stuff
 extern Config cfg;
 extern MenuState menu;

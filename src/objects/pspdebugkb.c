@@ -13,12 +13,14 @@
  
 #include <pspdebug.h>
 #include <pspctrl.h>
+#include <psppower.h>
 #include <stdio.h>
 #include <string.h>
 #include "common.h"
 
 extern MenuState menu;
 extern int resume_count;
+extern int scePowerGetResumeCount(void);
 
  /** FG and BG colour of unhighlighted characters */
 unsigned int PSP_DEBUG_KB_CHAR_COLOUR = 0xFFBBBBBB;

@@ -15,13 +15,13 @@
 #include <string.h>
 #include "float.h"
 
-static int is_nan(unsigned int val) {
+static int is_nan(void *address) {
 	unsigned int conv;
 	int sign;
 	int exp;
 	int mantissa;
 
-	conv = *((unsigned int *) val);
+	conv = *((unsigned int *) address);
 	sign = (conv >> 31) & 1;
 
 	exp = (conv >> 23) & 0xff;
@@ -33,13 +33,13 @@ static int is_nan(unsigned int val) {
 	return 0;
 }
 
-static int is_inf(unsigned int val) {
+static int is_inf(void *address) {
 	unsigned int conv;
 	int sign;
 	int exp;
 	int mantissa;
 
-	conv = *((unsigned int *) val);
+	conv = *((unsigned int *) address);
 	sign = (conv >> 31) & 1;
 
 	exp = (conv >> 23) & 0xff;
@@ -69,8 +69,8 @@ static char get_num(float *val, int *exp) {
 	return ret;
 }
 
-void f_cvt(unsigned int *address, char *buf, int bufsize, int precision, int mode) {
-	if((unsigned int)address % 4) {
+void f_cvt(void *address, char *buf, int bufsize, int precision, int mode) {
+	if(((unsigned long)address) % 4) {
 		strncpy(buf, "ERR", bufsize);
 		buf[bufsize-1] = 0;
 		return;

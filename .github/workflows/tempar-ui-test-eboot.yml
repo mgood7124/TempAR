@@ -1,0 +1,108 @@
+name: TempAR PPSSPP UI test EBOOT
+
+on:
+  push:
+    branches: [master, "feature/ppsspp-ui-test-eboot"]
+    paths:
+      - "src/objects/menu.c"
+      - "src/include/menu.h"
+      - "src/ui_test/**"
+      - ".github/workflows/tempar-ui-test-eboot.yml"
+  pull_request:
+    paths:
+      - "src/objects/menu.c"
+      - "src/include/menu.h"
+      - "src/ui_test/**"
+      - ".github/workflows/tempar-ui-test-eboot.yml"
+  workflow_dispatch:
+
+
+permissions:
+  contents: read
+
+jobs:
+  build-ui-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and capture all five TempAR tabs in PPSSPP
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/ppsspp
+          for tab in 0 1 2 3 4; do
+            docker run --rm \
+              -v "$GITHUB_WORKSPACE:/src" \
+              -w /src/src/ui_test \
+              pspdev/pspdev:latest \
+              make clean all UI_TEST_INITIAL_TAB="$tab"
+            cp src/ui_test/EBOOT.PBP "artifacts/ppsspp/EBOOT-tab-$tab.PBP"
+          done
+          test -s artifacts/ppsspp/EBOOT-tab-0.PBP
+          test -s artifacts/ppsspp/EBOOT-tab-1.PBP
+          test -s artifacts/ppsspp/EBOOT-tab-2.PBP
+          test -s artifacts/ppsspp/EBOOT-tab-3.PBP
+          test -s artifacts/ppsspp/EBOOT-tab-4.PBP
+      - name: Install PPSSPP runtime dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth imagemagick tesseract-ocr libgl1 libvulkan1
+      - name: Download and extract official PPSSPP AppImage
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 \
+            https://github.com/hrydgard/ppsspp/releases/download/v2.0.2/PPSSPP-v2.0.2-anylinux-x86_64.AppImage \
+            --output /tmp/PPSSPP.AppImage
+          chmod +x /tmp/PPSSPP.AppImage
+          cd /tmp
+          ./PPSSPP.AppImage --appimage-extract
+          test -x /tmp/squashfs-root/AppRun
+      - name: Boot each tab in PPSSPP and capture PNGs
+        shell: bash
+        run: |
+          set -euo pipefail
+          export HOME="$RUNNER_TEMP/ppsspp-home"
+          mkdir -p "$HOME"
+          for tab in 0 1 2 3 4; do
+            xvfb-run -a -s "-screen 0 1280x720x24" bash -c '
+              set -e
+              /tmp/squashfs-root/AppRun --windowed --escape-exit "$GITHUB_WORKSPACE/artifacts/ppsspp/EBOOT-tab-'"${tab}"'.PBP" > "$GITHUB_WORKSPACE/artifacts/ppsspp/ppsspp-tab-'"${tab}"'.log" 2>&1 &
+              emulator_pid=$!
+              trap "kill $emulator_pid 2>/dev/null || true" EXIT
+              sleep 12
+              import -window root "$GITHUB_WORKSPACE/artifacts/ppsspp/tempar-tab-'"${tab}"'.png"
+              test -s "$GITHUB_WORKSPACE/artifacts/ppsspp/tempar-tab-'"${tab}"'.png"
+              kill "$emulator_pid" 2>/dev/null || true
+              wait "$emulator_pid" 2>/dev/null || true
+            '
+            identify "artifacts/ppsspp/tempar-tab-$tab.png"
+            # Reject uniform/empty captures (the previous Cheater regression was
+            # a valid 267-byte PNG containing only the background colour).
+            colors=$(identify -format '%k' "artifacts/ppsspp/tempar-tab-$tab.png")
+            test "$colors" -gt 8
+            test "$(stat -c%s "artifacts/ppsspp/tempar-tab-$tab.png")" -gt 1000
+            tesseract "artifacts/ppsspp/tempar-tab-$tab.png" "artifacts/ppsspp/tempar-tab-$tab"
+          done
+          grep -Eiq "infinite|example cheat|cheats" artifacts/ppsspp/tempar-tab-0.txt
+          grep -Eiq "find|search|history" artifacts/ppsspp/tempar-tab-1.txt
+          grep -Eiq "pause|dump|address|cheat|memory|option" artifacts/ppsspp/tempar-tab-2.txt
+          grep -Eiq "synthetic|decoder|opcode" artifacts/ppsspp/tempar-tab-3.txt
+          grep -Eiq "ui test|verification|tempar" artifacts/ppsspp/tempar-tab-4.txt
+      - name: Upload PPSSPP screenshots, EBOOTs and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tempar-ppsspp-rendered-ui
+          path: artifacts/ppsspp/
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Verification notes
+        run: |
+          {
+            echo "## TempAR UI EBOOT"
+            echo ""
+            echo "- The EBOOT uses TempAR real heading and line-rendering helpers."
+            echo "- All five tabs have TempAR-style layouts and labels. Cheat entries and disassembly rows use local fixture data."
+            echo "- Search, cheat editing/application, live process memory, PRX management, and system actions remain disabled in user mode."
+            echo "- D-pad navigates the current tab, Left/Right changes tabs, Circle exits."
+          } >> "$GITHUB_STEP_SUMMARY"

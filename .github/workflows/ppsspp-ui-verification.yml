@@ -14,6 +14,7 @@ on:
       - ".github/workflows/ppsspp-ui-verification.yml"
   workflow_dispatch:
 
+
 permissions:
   contents: read
 
@@ -30,7 +31,7 @@ jobs:
           docker run --rm \
             -v "$GITHUB_WORKSPACE:/src" \
             -w /src \
-            pspdev/pspsdk:latest \
+            pspdev/pspdev:latest \
             make release
 
       - name: Verify packaged PRX
@@ -57,7 +58,7 @@ jobs:
             echo "## UI verification"
             echo ""
             echo "- The PSP SDK build and PRX packaging are checked automatically."
-            echo "- Download the `tempar-psp-build` artifact from this run to test the exact build."
+            echo '- Download the `tempar-psp-build` artifact from this run to test the exact build.'
             echo "- TempAR is a kernel PRX plugin, not a standalone EBOOT. PPSSPP does not provide a supported PSP CFW plugin-loading environment for this plugin, so a successful PPSSPP boot is not a valid TempAR UI test."
             echo "- For runtime UI verification, install the packaged plugin on a PSP running compatible custom firmware, launch a game, open TempAR with the configured hotkey (default documented as RTRIGGER+HOME), and exercise the menu tabs, lists, dialogs, and navigation."
             echo "- Record emulator/device version, firmware, game ID, tested UI area, and screenshots when reporting a UI regression."
