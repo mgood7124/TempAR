@@ -94,6 +94,7 @@ static UiCheatFixtureRow fixture_cheats[] = {
     {"Unlock All Levels", 0, 0, 0, 0, 0},
     {"Example one-shot code", 0, 1, 0, 0, 0}
 };
+static int fixture_folder_expanded = 1;
 static const int option_count = 31;
 static unsigned int searcher_runs;
 static unsigned int searcher_last_action;
@@ -140,12 +141,26 @@ void ui_handle_adjust(unsigned int tab, unsigned int row, int direction)
     }
 }
 
+unsigned int ui_cheat_row_count(void)
+{
+    return fixture_folder_expanded ? 7 : 4;
+}
+
+static unsigned int cheat_fixture_index(unsigned int visible_row)
+{
+    if (fixture_folder_expanded || visible_row == 0) return visible_row;
+    return visible_row + 3;
+}
+
 void ui_handle_action(unsigned int tab, unsigned int row)
 {
     unsigned int i;
-    if (tab == 0 && row > 0 && row < 7) {
-        if (fixture_cheats[row].kind == 0 && !fixture_cheats[row].constant)
-            fixture_cheats[row].enabled ^= 1;
+    if (tab == 0 && row == 0) {
+        fixture_folder_expanded = !fixture_folder_expanded;
+    } else if (tab == 0 && row < ui_cheat_row_count()) {
+        unsigned int index = cheat_fixture_index(row);
+        if (fixture_cheats[index].kind == 0 && !fixture_cheats[index].constant)
+            fixture_cheats[index].enabled ^= 1;
         cfg.cheat_status = 0;
         for (i = 1; i < 7; ++i)
             if (fixture_cheats[i].enabled) cfg.cheat_status = 1;
@@ -187,9 +202,11 @@ void ui_render_cheats(unsigned int selected)
 {
     int i;
     for (i = 0; i < 25; ++i) {
-        const UiCheatFixtureRow *c =
-            (i < (int)(sizeof(fixture_cheats) / sizeof(fixture_cheats[0])))
-            ? &fixture_cheats[i] : NULL;
+        unsigned int index = (unsigned int)i < ui_cheat_row_count()
+            ? cheat_fixture_index((unsigned int)i) : 99;
+        const UiCheatFixtureRow *c = index <
+            (sizeof(fixture_cheats) / sizeof(fixture_cheats[0]))
+            ? &fixture_cheats[index] : NULL;
 
         /* Address each debug-screen row directly; do not depend on cursor wrap. */
         pspDebugScreenSetXY(0, 3 + i);
@@ -205,7 +222,7 @@ void ui_render_cheats(unsigned int selected)
                         ? colors.color08 : colors.color09);
                 }
                 printf("%s", c->name);
-                if (c->folder_size) printf(" (%u)", c->folder_size);
+                if (c->folder_size) printf(" %c (%u)", fixture_folder_expanded ? '-' : '+', c->folder_size);
             } else if (c->constant) {
                 pspDebugScreenSetTextColor(colors.color06);
                 printf("[%s] %s", lang.misc.y, c->name);
